@@ -1,0 +1,546 @@
+{
+  "SCR-001": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "A compiler translates the whole source code into machine code before execution.",
+        "similarity": 0.7775
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "An interpreter translates and executes source code line by line.",
+        "similarity": 0.8781
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "Compiled programs generally run faster.",
+        "similarity": 0.9086
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "It makes debugging easier.",
+        "similarity": 0.671
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "Database normalisation is organising data into tables to reduce redundancy.",
+        "similarity": 0.7044
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "It improves data integrity and consistency.",
+        "similarity": 0.886
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "It avoids update, insert and delete anomalies.",
+        "similarity": 0.8876
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "It makes the database easier to maintain.",
+        "similarity": 0.9836
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "An operating system manages hardware resources.",
+        "similarity": 0.8438
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "It provides a user interface.",
+        "similarity": 0.9158
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "It manages files and memory.",
+        "similarity": 0.86
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "It runs and schedules applications and processes.",
+        "similarity": 0.8574
+      }
+    ]
+  },
+  "SCR-002": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "One approach reads your entire written program and turns it into a runnable form in advance so it executes quickly, while the other reads your instructions one at a time and carries each one out immediately, which makes it easier to spot mistakes as you go.",
+        "similarity": 0.4869
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "One approach reads your entire written program and turns it into a runnable form in advance so it executes quickly, while the other reads your instructions one at a time and carries each one out immediately, which makes it easier to spot mistakes as you go.",
+        "similarity": 0.4139
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "One approach reads your entire written program and turns it into a runnable form in advance so it executes quickly, while the other reads your instructions one at a time and carries each one out immediately, which makes it easier to spot mistakes as you go.",
+        "similarity": 0.4641
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "One approach reads your entire written program and turns it into a runnable form in advance so it executes quickly, while the other reads your instructions one at a time and carries each one out immediately, which makes it easier to spot mistakes as you go.",
+        "similarity": 0.4913
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "It means arranging your information in separate well-formed groups so that the same fact is not stored in more than one place; this keeps records accurate, removes update problems, and means changes only have to be made once.",
+        "similarity": 0.4624
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "It means arranging your information in separate well-formed groups so that the same fact is not stored in more than one place; this keeps records accurate, removes update problems, and means changes only have to be made once.",
+        "similarity": 0.4282
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "It means arranging your information in separate well-formed groups so that the same fact is not stored in more than one place; this keeps records accurate, removes update problems, and means changes only have to be made once.",
+        "similarity": 0.4555
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "It means arranging your information in separate well-formed groups so that the same fact is not stored in more than one place; this keeps records accurate, removes update problems, and means changes only have to be made once.",
+        "similarity": 0.4764
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "The core piece of software acts as the middle layer between you and the machine: it coordinates all the equipment, gives you a way to interact, keeps track of where files live and how memory is used, and starts and time-shares your running programs.",
+        "similarity": 0.5328
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "The core piece of software acts as the middle layer between you and the machine: it coordinates all the equipment, gives you a way to interact, keeps track of where files live and how memory is used, and starts and time-shares your running programs.",
+        "similarity": 0.3912
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "The core piece of software acts as the middle layer between you and the machine: it coordinates all the equipment, gives you a way to interact, keeps track of where files live and how memory is used, and starts and time-shares your running programs.",
+        "similarity": 0.534
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "The core piece of software acts as the middle layer between you and the machine: it coordinates all the equipment, gives you a way to interact, keeps track of where files live and how memory is used, and starts and time-shares your running programs.",
+        "similarity": 0.4793
+      }
+    ]
+  },
+  "SCR-003": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "compiler compiler interpreter source code source code program code translate translate convert execute execute run run compiler interpreter translate execute source code program code run",
+        "similarity": 0.677
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "compiler compiler interpreter source code source code program code translate translate convert execute execute run run compiler interpreter translate execute source code program code run",
+        "similarity": 0.6061
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "compiler compiler interpreter source code source code program code translate translate convert execute execute run run compiler interpreter translate execute source code program code run",
+        "similarity": 0.396
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "compiler compiler interpreter source code source code program code translate translate convert execute execute run run compiler interpreter translate execute source code program code run",
+        "similarity": 0.4402
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "redundancy tables integrity anomalies redundancy tables integrity anomalies redundancy tables integrity anomalies benefits normalisation tables redundancy integrity anomalies",
+        "similarity": 0.5835
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "redundancy tables integrity anomalies redundancy tables integrity anomalies redundancy tables integrity anomalies benefits normalisation tables redundancy integrity anomalies",
+        "similarity": 0.5399
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "redundancy tables integrity anomalies redundancy tables integrity anomalies redundancy tables integrity anomalies benefits normalisation tables redundancy integrity anomalies",
+        "similarity": 0.4793
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "redundancy tables integrity anomalies redundancy tables integrity anomalies redundancy tables integrity anomalies benefits normalisation tables redundancy integrity anomalies",
+        "similarity": 0.3941
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "hardware resources interface memory process hardware resources interface memory process task program hardware resources interface memory process",
+        "similarity": 0.645
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "hardware resources interface memory process hardware resources interface memory process task program hardware resources interface memory process",
+        "similarity": 0.2649
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "hardware resources interface memory process hardware resources interface memory process task program hardware resources interface memory process",
+        "similarity": 0.4004
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "hardware resources interface memory process hardware resources interface memory process task program hardware resources interface memory process",
+        "similarity": 0.4287
+      }
+    ]
+  },
+  "SCR-004": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "A compiler converts the full source program into machine code in advance so it runs quickly, producing an executable file.",
+        "similarity": 0.6025
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "An interpreter converts and runs the source one line at a time, so mistakes are caught immediately and debugging is simpler.",
+        "similarity": 0.6901
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "A compiler converts the full source program into machine code in advance so it runs quickly, producing an executable file.",
+        "similarity": 0.8216
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "An interpreter converts and runs the source one line at a time, so mistakes are caught immediately and debugging is simpler.",
+        "similarity": 0.8039
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "Normalisation splits data into separate tables linked by keys, which cuts down duplicated information and helps keep values correct.",
+        "similarity": 0.4849
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "Normalisation splits data into separate tables linked by keys, which cuts down duplicated information and helps keep values correct.",
+        "similarity": 0.4526
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "Normalisation splits data into separate tables linked by keys, which cuts down duplicated information and helps keep values correct.",
+        "similarity": 0.2929
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "Normalisation splits data into separate tables linked by keys, which cuts down duplicated information and helps keep values correct.",
+        "similarity": 0.3994
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.642
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.5042
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.6631
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.5146
+      }
+    ]
+  },
+  "SCR-005": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "A compiler converts the full source program into machine code in advance so it runs quickly, producing an executable file.",
+        "similarity": 0.6025
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "An interpreter converts and runs the source one line at a time, so mistakes are caught immediately and debugging is simpler.",
+        "similarity": 0.6901
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "A compiler converts the full source program into machine code in advance so it runs quickly, producing an executable file.",
+        "similarity": 0.8216
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "An interpreter converts and runs the source one line at a time, so mistakes are caught immediately and debugging is simpler.",
+        "similarity": 0.8039
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "It is a technique for organising a database into tables to remove repeated data, improving reliability and simplifying updates.",
+        "similarity": 0.6328
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "It is a technique for organising a database into tables to remove repeated data, improving reliability and simplifying updates.",
+        "similarity": 0.5751
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "It is a technique for organising a database into tables to remove repeated data, improving reliability and simplifying updates.",
+        "similarity": 0.5706
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "It is a technique for organising a database into tables to remove repeated data, improving reliability and simplifying updates.",
+        "similarity": 0.6907
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.642
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.5042
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.6631
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "The operating system controls the hardware, allocates resources such as memory, provides an interface for the user, organises files, and launches and schedules programs to run.",
+        "similarity": 0.5146
+      }
+    ]
+  },
+  "SCR-006": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "A compiler turns the entire written program into machine code ahead of time so it can run quickly, while an interpreter reads and carries out each instruction one line at a time, reporting a fault as soon as it reaches it.",
+        "similarity": 0.6168
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "A compiler turns the entire written program into machine code ahead of time so it can run quickly, while an interpreter reads and carries out each instruction one line at a time, reporting a fault as soon as it reaches it.",
+        "similarity": 0.508
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "A compiler turns the entire written program into machine code ahead of time so it can run quickly, while an interpreter reads and carries out each instruction one line at a time, reporting a fault as soon as it reaches it.",
+        "similarity": 0.6327
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "A compiler turns the entire written program into machine code ahead of time so it can run quickly, while an interpreter reads and carries out each instruction one line at a time, reporting a fault as soon as it reaches it.",
+        "similarity": 0.5892
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "",
+        "similarity": 0
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "",
+        "similarity": 0
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "",
+        "similarity": 0
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "",
+        "similarity": 0
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "The operating system sits between you and the hardware, sharing out the processor and memory.",
+        "similarity": 0.5531
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "It offers a way to interact.",
+        "similarity": 0.6801
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "It keeps track of files.",
+        "similarity": 0.668
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "It starts and time-shares the programs you run.",
+        "similarity": 0.6092
+      }
+    ]
+  },
+  "SCR-007": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "I think computers turn things into other things and run code but I am not sure which is which honestly.",
+        "similarity": 0.3254
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "I think computers turn things into other things and run code but I am not sure which is which honestly.",
+        "similarity": 0.2107
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "I think computers turn things into other things and run code but I am not sure which is which honestly.",
+        "similarity": 0.4483
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "I think computers turn things into other things and run code but I am not sure which is which honestly.",
+        "similarity": 0.2912
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "Normalisation is something about computers and data maybe tables but I do not remember the benefits exactly.",
+        "similarity": 0.339
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "Normalisation is something about computers and data maybe tables but I do not remember the benefits exactly.",
+        "similarity": 0.4151
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "Normalisation is something about computers and data maybe tables but I do not remember the benefits exactly.",
+        "similarity": 0.335
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "Normalisation is something about computers and data maybe tables but I do not remember the benefits exactly.",
+        "similarity": 0.5351
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "The operating system is the thing on the computer that lets you use it I think it opens apps.",
+        "similarity": 0.2133
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "The operating system is the thing on the computer that lets you use it I think it opens apps.",
+        "similarity": 0.4373
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "The operating system is the thing on the computer that lets you use it I think it opens apps.",
+        "similarity": 0.2441
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "The operating system is the thing on the computer that lets you use it I think it opens apps.",
+        "similarity": 0.3117
+      }
+    ]
+  },
+  "SCR-008": {
+    "Q-B1": [
+      {
+        "rubricId": "Q-B1-r1",
+        "bestSentence": "A compiler translates the entire source code program into machine code before running.",
+        "similarity": 0.7806
+      },
+      {
+        "rubricId": "Q-B1-r2",
+        "bestSentence": "An interpreter translates and executes each line of source code in turn.",
+        "similarity": 0.8322
+      },
+      {
+        "rubricId": "Q-B1-r3",
+        "bestSentence": "Compiled code usually runs faster.",
+        "similarity": 0.8319
+      },
+      {
+        "rubricId": "Q-B1-r4",
+        "bestSentence": "An interpreter translates and executes each line of source code in turn.",
+        "similarity": 0.6285
+      }
+    ],
+    "Q-B2": [
+      {
+        "rubricId": "Q-B2-r1",
+        "bestSentence": "Normalisation means arranging informaiton in separate tables to reduce redundant repetition.",
+        "similarity": 0.5742
+      },
+      {
+        "rubricId": "Q-B2-r2",
+        "bestSentence": "It improves integrity and accuracy.",
+        "similarity": 0.6137
+      },
+      {
+        "rubricId": "Q-B2-r3",
+        "bestSentence": "It prevents update, insert and delete anomalies.",
+        "similarity": 0.802
+      },
+      {
+        "rubricId": "Q-B2-r4",
+        "bestSentence": "It makes the database simpler to maintain.",
+        "similarity": 0.9745
+      }
+    ],
+    "Q-B3": [
+      {
+        "rubricId": "Q-B3-r1",
+        "bestSentence": "The operating system coordinates hardware resources.",
+        "similarity": 0.7833
+      },
+      {
+        "rubricId": "Q-B3-r2",
+        "bestSentence": "It gives a user interface.",
+        "similarity": 0.8486
+      },
+      {
+        "rubricId": "Q-B3-r3",
+        "bestSentence": "It manages files and memory.",
+        "similarity": 0.86
+      },
+      {
+        "rubricId": "Q-B3-r4",
+        "bestSentence": "It starts and schdules running processes.",
+        "similarity": 0.7001
+      }
+    ]
+  }
+}
