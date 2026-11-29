@@ -1,5 +1,7 @@
 // Exam feature (additive; separate from the CBT-TQS scoring model).
 
+import type { KeywordConcept, RubricPoint, ScorePoint } from './types';
+
 export type ExamQuestionType = 'mcq' | 'theory';
 
 export interface ExamQuestion {
@@ -14,6 +16,10 @@ export interface ExamQuestion {
   correctIndex?: number;
   /** Theory/essay: model answer from the uploaded file (for lecturer reference). */
   modelAnswer?: string;
+  /** Advisory-scoring support (auto-derived from the model answer when absent). */
+  rubric?: RubricPoint[];
+  keywords?: KeywordConcept[];
+  theta?: number;
 }
 
 export interface Exam {
@@ -35,6 +41,16 @@ export interface Exam {
   createdAt: string;
 }
 
+export interface TheorySuggestion {
+  suggested: number;
+  K: number;
+  S: number;
+  status: 'auto' | 'review' | 'flagged';
+  flags: string[];
+  source: 'sbert' | 'cache' | 'fallback';
+  points: ScorePoint[];
+}
+
 export interface ExamSubmission {
   id: string;
   examId: string;
@@ -44,8 +60,10 @@ export interface ExamSubmission {
   objectiveScore: number;
   objectiveTotal: number;
   submittedAt: string;
-  /** lecturer can record a theory mark per question id */
+  /** lecturer can record a theory mark per question id (the final say) */
   theoryMarks: Record<string, number>;
+  /** advisory machine suggestions per theory question id (SBERT + keyword) */
+  suggestions?: Record<string, TheorySuggestion>;
 }
 
 export function examPhase(e: Exam, now: Date = new Date()): 'unpublished' | 'not-open' | 'ongoing' | 'closed' {

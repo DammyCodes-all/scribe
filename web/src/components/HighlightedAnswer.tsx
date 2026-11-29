@@ -10,7 +10,7 @@ export default function HighlightedAnswer({ answer, match }: { answer: string; m
       {sentences.map((s, i) => {
         const hit = target.length > 0 && s.trim().toLowerCase() === target;
         return (
-          <span key={i} className={hit ? 'rounded bg-green-100 px-0.5' : undefined}>
+          <span key={i} className={hit ? 'rounded bg-emerald/15 px-0.5' : undefined}>
             {s}{' '}
           </span>
         );

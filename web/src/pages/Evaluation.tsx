@@ -1,3 +1,7 @@
+import { Link } from 'react-router-dom';
+import HIcon from '../components/HIcon';
+import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
+
 // Spec §6.13. Evaluation figures are NEVER faked.
 const ROWS: { category: string; criteria: string }[] = [
   { category: 'Agreement with lecturer', criteria: 'Pearson, QWK, MAE, RMSE' },
@@ -11,32 +15,46 @@ const ROWS: { category: string; criteria: string }[] = [
 
 export default function Evaluation() {
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold text-navy">Evaluation plan</h1>
-      <p className="text-sm text-gray-600">
-        Planned criteria to be measured during the pilot. <strong>No evaluation figures are fabricated.</strong>
-      </p>
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-gray-600">
-            <tr><th className="px-4 py-2">Category</th><th className="px-4 py-2">Criteria</th><th className="px-4 py-2">Value</th></tr>
+    <div className="mx-auto max-w-3xl space-y-8">
+      {/* Page head — registry rule */}
+      <div>
+        <p className="registry-eyebrow">Reference · Evaluation · CBT-TQS</p>
+        <h1 className="registry-title font-display text-[28px] text-ink">Evaluation plan</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink2">
+          Planned criteria to be measured during the pilot. <strong>No evaluation figures are fabricated.</strong>
+        </p>
+        <div className="registry-rule" />
+      </div>
+
+      <div className="table-wrap">
+        <table className="data-table">
+          <thead className="font-mono">
+            <tr><th scope="col">Category</th><th scope="col">Criteria</th><th scope="col">Value</th></tr>
           </thead>
           <tbody>
             {ROWS.map((r) => (
-              <tr key={r.category} className="border-t border-gray-100">
-                <td className="px-4 py-2 font-medium">{r.category}</td>
-                <td className="px-4 py-2 text-gray-600">{r.criteria}</td>
-                <td className="px-4 py-2"><span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs text-amber-800">To be measured during pilot</span></td>
+              <tr key={r.category}>
+                <td className="font-medium text-ink">{r.category}</td>
+                <td className="text-ink2">{r.criteria}</td>
+                <td><span className="rounded-full border border-line bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-ink">To be measured during pilot</span></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-600">
-        <strong className="text-navy">Technology Acceptance Model (TAM).</strong> Perceived <em>usefulness</em> and
+
+      <div className="card card-pad text-sm leading-relaxed text-ink2">
+        <strong className="text-ink">Technology Acceptance Model (TAM).</strong> Perceived <em>usefulness</em> and
         perceived <em>ease of use</em> will be measured with TAM items during the pilot; values are
         placeholders labelled “To be measured during pilot.”
       </div>
+
+      <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink2 underline-offset-4 hover:underline">
+        <span aria-hidden="true" className="inline-flex">
+          <HIcon icon={ArrowLeft01Icon} size={14} />
+        </span>
+        Back to home
+      </Link>
     </div>
   );
 }

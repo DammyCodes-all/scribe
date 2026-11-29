@@ -4,6 +4,11 @@ import { useStore } from '../store';
 import { COURSE } from '../seed/questions';
 import { wordCount } from '../scoring';
 import WordCounter from '../components/WordCounter';
+import HIcon from '../components/HIcon';
+import { PlayIcon } from '@hugeicons/core-free-icons';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 import { removeKey, DRAFT_KEY } from '../storage';
 
@@ -23,52 +28,68 @@ export default function CandidateInstructions() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Exam instructions</h1>
+      {/* Page head — registry rule */}
+      <div>
+        <div className="registry-eyebrow">Candidate · Instructions · CSC 201</div>
+        <h1 className="registry-title mt-1 font-display text-[34px]">Exam instructions</h1>
+        <p className="mt-1 text-sm text-ink2">Read what to expect, try practice mode, then start your timed exam.</p>
+        <div className="registry-rule" />
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5">
-        <h2 className="font-semibold text-navy">Exam details</h2>
-        <ul className="mt-2 space-y-1 text-sm text-gray-700">
-          <li><strong>Course:</strong> {COURSE} (demo)</li>
-          <li><strong>Candidate exam number:</strong> LASU/DEMO/001</li>
-          <li><strong>Duration:</strong> 30 minutes (demo timer configurable)</li>
-          <li><strong>Section A:</strong> 5 MCQs, 1 mark each (5 marks)</li>
-          <li><strong>Section B:</strong> 3 theory questions, 10 marks each (30 marks)</li>
-          <li><strong>Total:</strong> 35 marks</li>
+      {/* What to expect */}
+      <div className="card card-pad">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-semibold">Exam details</h2>
+          <span className="stamp">LASU/DEMO/001</span>
+        </div>
+        <ul className="mt-3 space-y-1.5 text-sm text-ink2">
+          <li><strong className="font-semibold text-ink">Course:</strong> {COURSE} (demo)</li>
+          <li><strong className="font-semibold text-ink">Candidate exam number:</strong> <span className="tnum font-mono">LASU/DEMO/001</span></li>
+          <li><strong className="font-semibold text-ink">Duration:</strong> <span className="tnum">30 minutes</span> (demo timer configurable)</li>
+          <li><strong className="font-semibold text-ink">Section A:</strong> <span className="tnum">5 MCQs, 1 mark each (5 marks)</span></li>
+          <li><strong className="font-semibold text-ink">Section B:</strong> <span className="tnum">3 theory questions, 10 marks each (30 marks)</span></li>
+          <li><strong className="font-semibold text-ink">Total:</strong> <span className="tnum">35 marks</span></li>
         </ul>
-        <p className="mt-3 text-xs text-gray-500">Theory answers are plain text. Theory marks are advisory and pending lecturer review.</p>
+        <p className="mt-3 border-l-2 border-ink pl-3 text-[13px] text-ink2">Theory answers are plain text. Theory marks are advisory and pending lecturer review.</p>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5">
-        <button onClick={() => setPractice((p) => !p)} className="font-medium text-teal hover:underline">
+      {/* Practice mode — quiet box, not scored */}
+      <div className="card card-pad">
+        <Button variant="ghost" onClick={() => setPractice((p) => !p)} aria-expanded={practice} className="px-0 font-semibold text-ink hover:bg-transparent hover:text-emerald">
           {practice ? 'Hide practice mode' : 'Practice mode'}
-        </button>
+        </Button>
         {practice && (
-          <div className="mt-3">
-            <p className="mb-2 text-sm text-gray-600">One-question typing practice (not scored).</p>
-            <p className="mb-2 text-sm font-medium text-navy">Practice: Differentiate between a compiler and an interpreter.</p>
-            <textarea
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="mb-2 text-sm text-muted-foreground">One-question typing practice (not scored).</p>
+            <p className="mb-2 text-sm font-semibold text-ink">Practice: Differentiate between a compiler and an interpreter.</p>
+            <Label htmlFor="practice-answer" className="sr-only">Practice answer</Label>
+            <Textarea
+              id="practice-answer"
               value={practiceText}
               onChange={(e) => setPracticeText(e.target.value)}
               rows={4}
-              className="w-full rounded border border-gray-300 p-2 text-base"
               placeholder="Type your answer…"
             />
-            <div className="mt-1"><WordCounter count={wordCount(practiceText)} /></div>
+            <div className="mt-1.5"><WordCounter count={wordCount(practiceText)} /></div>
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-5">
-        <label className="text-sm text-gray-700">
-          <strong>Demo timer:</strong>{' '}
-          <select value={demoTimer} onChange={(e) => setDemoTimer(Number(e.target.value) as 30 | 5)} className="rounded border border-gray-300 px-2 py-1">
+      {/* Timer option + the one accent action */}
+      <div className="card card-pad flex flex-wrap items-center justify-between gap-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor="demo-timer">Demo timer</Label>
+          <select
+            id="demo-timer"
+            value={demoTimer}
+            onChange={(e) => setDemoTimer(Number(e.target.value) as 30 | 5)}
+            className="tnum w-44 rounded-[10px] border border-line bg-white px-2 py-2 text-sm"
+          >
             <option value={30}>30 min (default)</option>
             <option value={5}>5 min</option>
           </select>
-        </label>
-        <button onClick={start} className="rounded-lg bg-navy px-5 py-2.5 font-medium text-white hover:opacity-90">Start Exam</button>
+        </div>
+        <Button variant="accent" size="lg" onClick={start} className="w-full sm:w-auto"><span aria-hidden="true"><HIcon icon={PlayIcon} size={16} /></span>Start Exam</Button>
       </div>
     </div>
   );

@@ -2,14 +2,16 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import type { Role } from '../types';
 import { CANDIDATE_SCRIPT_ID } from '../seed/scripts';
+import HIcon from '../components/HIcon';
+import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 // Separate login / auth page. Candidate + lecturer only.
 // Administrator uses a dedicated URL (/admin/*) — NOT a visible button for everyone.
-const CARDS: { role: Role; title: string; to: string }[] = [
-  { role: 'candidate', title: 'Enter as Candidate', to: '/candidate' },
-  { role: 'lecturer', title: 'Enter as Lecturer', to: '/lecturer' },
+const CARDS: { role: Role; eyebrow: string; title: string; hint: string; to: string }[] = [
+  { role: 'candidate', eyebrow: 'Candidate', title: 'Enter as Candidate', hint: 'Timed exam · autosave · recovery', to: '/candidate' },
+  { role: 'lecturer', eyebrow: 'Lecturer', title: 'Enter as Lecturer', hint: 'Review scripts · set final marks', to: '/lecturer' },
 ];
 
 export default function RoleSelect() {
@@ -19,30 +21,41 @@ export default function RoleSelect() {
   const submitted = scripts.find((s) => s.id === CANDIDATE_SCRIPT_ID || s.submittedByCandidate);
 
   return (
-    <Card className="mx-auto max-w-md">
-      <CardHeader className="text-center">
-        <CardTitle>Log in</CardTitle>
-        <p className="text-sm text-gray-500">Demo login — no real authentication.</p>
-      </CardHeader>
-      <CardContent className="grid gap-3">
-        {CARDS.map((c) => (
-          <Button
-            key={c.role}
-            variant="outline"
-            className="h-auto py-4 text-lg"
-            onClick={() => { setRole(c.role); navigate(c.to); }}
-          >
-            <span className="flex flex-col items-center">
-              {c.title}
-              {c.role === 'lecturer' && submitted && (
-                <span className="mt-1 block text-xs font-normal text-gray-500">
-                  Candidate evaluation submitted — script ID: <span className="font-mono text-navy">{submitted.id}</span>
+    <div className="mx-auto max-w-md space-y-5">
+      {/* Page head — registry rule */}
+      <div>
+        <div className="registry-eyebrow">Scribe · Sign in</div>
+        <h1 className="registry-title mt-1 font-display text-[34px]">Log in</h1>
+        <p className="mt-1 text-sm text-ink2">Demo login — no real authentication.</p>
+        <div className="registry-rule" />
+      </div>
+
+      <Card>
+        <CardContent className="grid gap-3 p-5">
+          {CARDS.map((c) => (
+            <Button
+              key={c.role}
+              variant="outline"
+              className="h-auto w-full justify-start px-4 py-4 text-left"
+              onClick={() => { setRole(c.role); navigate(c.to); }}
+            >
+              <span className="flex w-full flex-col items-start gap-0.5">
+                <span className="registry-eyebrow">{c.eyebrow}</span>
+                <span className="flex w-full items-center justify-between gap-2 text-lg font-semibold">
+                  {c.title}
+                  <span aria-hidden="true" className="text-muted-foreground"><HIcon icon={ArrowRight01Icon} size={16} /></span>
                 </span>
-              )}
-            </span>
-          </Button>
-        ))}
-      </CardContent>
-    </Card>
+                <span className="text-xs font-normal text-muted-foreground">{c.hint}</span>
+                {c.role === 'lecturer' && submitted && (
+                  <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                    Candidate evaluation submitted — script ID: <span className="stamp">{submitted.id}</span>
+                  </span>
+                )}
+              </span>
+            </Button>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

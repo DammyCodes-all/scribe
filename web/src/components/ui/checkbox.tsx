@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-import { Check } from "lucide-react"
+import HIcon from "../HIcon";
+import { Tick01Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/utils"
 
@@ -21,7 +22,7 @@ const Checkbox = React.forwardRef<
     <CheckboxPrimitive.Indicator
       className={cn("grid place-content-center text-current")}
     >
-      <Check className="h-4 w-4" />
+      <HIcon icon={Tick01Icon} size={12} />
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>
 ))

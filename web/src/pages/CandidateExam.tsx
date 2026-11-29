@@ -3,9 +3,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store';
 import { useToast } from '../components/Toast';
 import Modal from '../components/Modal';
+import HIcon from '../components/HIcon';
+import { ArrowLeft01Icon, ArrowRight01Icon, Tick01Icon, ZapIcon } from '@hugeicons/core-free-icons';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import WordCounter from '../components/WordCounter';
 import { wordCount } from '../scoring';
 import { DRAFT_KEY, loadJSON, saveJSON, removeKey } from '../storage';
+import { cn } from '@/lib/utils';
 
 const POWER_FLAG = 'scribe.powerLost';
 
@@ -134,97 +139,153 @@ export default function CandidateExam() {
   const answeredCount = questions.filter((x) => answered(x.id)).length;
   const unansweredCount = questions.length - answeredCount;
   const inSectionB = current >= objectiveQuestions.length;
+  const lowTime = remaining <= 300;
 
   return (
     <div className={contrast ? 'contrast-high' : ''} style={{ fontSize: `${textSize}px` }}>
       {powerLost && (
-        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black text-white">
-          <div className="text-4xl font-bold">⚡ Power lost</div>
-          <div className="mt-2 text-gray-300">Restoring session…</div>
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink text-white">
+          <div className="flex items-center gap-2 text-4xl font-bold"><span aria-hidden="true"><HIcon icon={ZapIcon} size={32} /></span>Power lost</div>
+          <div className="mt-2 text-white/70">Restoring session…</div>
         </div>
       )}
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm">
-        <span className="font-mono text-navy">LASU/DEMO/001</span>
-        <span className="font-mono text-lg font-semibold text-navy">⏱ {fmt(remaining)}</span>
-        <span className="text-gray-600">{saving ? 'Saving…' : `Saved ✓ ${savedAt || fmtClock()}`}</span>
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-gray-500">Text size</span>
-        <button onClick={() => setTextSize((s) => Math.max(12, s - 2))} className="rounded border px-2" aria-label="Smaller text">A−</button>
-        <button onClick={() => setTextSize(16)} className="rounded border px-2" aria-label="Reset text size">A</button>
-        <button onClick={() => setTextSize((s) => Math.min(28, s + 2))} className="rounded border px-2" aria-label="Larger text">A+</button>
-        <button onClick={() => setContrast((c) => !c)} className="rounded border px-2" aria-pressed={contrast}>High contrast</button>
-        <button onClick={simulatePowerFailure} className="ml-auto rounded border border-red-300 px-2 text-red-700 hover:bg-red-50">Simulate power failure</button>
-      </div>
-
-      {/* Question navigator */}
-      <div className="mb-4 flex flex-wrap gap-1">
-        {questions.map((x, i) => (
-          <button
-            key={x.id}
-            onClick={() => setCurrent(i)}
-            className={`h-8 w-8 rounded text-xs font-medium ${
-              i === current ? 'bg-navy text-white'
-                : answered(x.id) ? 'bg-teal/20 text-teal border border-teal'
-                  : 'bg-gray-100 text-gray-600'
-            }`}
-            aria-label={`Question ${i + 1} ${answered(x.id) ? 'answered' : 'unanswered'}`}
+      {/* Timer-as-hero header — sticky, countdown dominant, chrome recedes */}
+      <div className="card sticky top-[64px] z-30 px-4 py-3 shadow-registry">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="stamp">LASU/DEMO/001</span>
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className={cn('status-dot', saving ? 'bg-slate-400' : 'bg-emerald')} aria-hidden />
+            {saving ? 'Saving…' : (<span className="flex items-center gap-1">Saved {savedAt || fmtClock()}<span aria-hidden="true"><HIcon icon={Tick01Icon} size={12} /></span></span>)}
+          </span>
+        </div>
+        <div className="mt-1 text-center">
+          <span
+            role="timer"
+            aria-label={`Time remaining ${fmt(remaining)}`}
+            className="tnum font-mono text-5xl font-semibold tracking-tight text-ink tabular-nums"
           >
-            {i + 1}
-          </button>
-        ))}
+            {fmt(remaining)}
+          </span>
+          <div className="mt-0.5 text-xs text-muted-foreground">
+            {inSectionB ? 'Section B — Theory' : 'Section A — Objective'}
+            <span className="tnum"> · Q{current + 1} of {questions.length}</span>
+          </div>
+          {lowTime && (
+            <div className="mt-1 flex items-center justify-center gap-1.5 text-xs font-semibold text-ink">
+              <span className="status-dot animate-pulse bg-ink" aria-hidden />
+              Low time — answers auto-submit at zero.
+            </div>
+          )}
+        </div>
+        {/* Quiet progress — thin bar, never competes with the question */}
+        <div
+          className="mt-2 h-1 overflow-hidden rounded-full bg-line"
+          role="progressbar"
+          aria-valuenow={answeredCount}
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+          aria-label={`${answeredCount} of ${questions.length} answered`}
+        >
+          <div
+            className="h-full rounded-full bg-emerald transition-all"
+            style={{ width: `${questions.length ? (answeredCount / questions.length) * 100 : 0}%` }}
+          />
+        </div>
       </div>
 
-      <div className="mb-1 text-xs uppercase tracking-wide text-gray-400">
-        {inSectionB ? 'Section B — Theory' : 'Section A — Objective'}
+      {/* Receded controls */}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-xs text-muted-foreground">Text size</span>
+        <Button variant="outline" size="sm" onClick={() => setTextSize((s) => Math.max(12, s - 2))} aria-label="Smaller text">A−</Button>
+        <Button variant="outline" size="sm" onClick={() => setTextSize(16)} aria-label="Reset text size">A</Button>
+        <Button variant="outline" size="sm" onClick={() => setTextSize((s) => Math.min(28, s + 2))} aria-label="Larger text">A+</Button>
+        <Button variant={contrast ? 'default' : 'outline'} size="sm" onClick={() => setContrast((c) => !c)} aria-pressed={contrast}>High contrast</Button>
+        <Button variant="outline" size="sm" onClick={simulatePowerFailure} className="ml-auto">Simulate power failure</Button>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5">
-        <div className="flex items-start justify-between">
-          <h2 className="text-lg font-medium text-navy">Q{current + 1}. {q?.text}</h2>
-          <span className="shrink-0 text-sm text-gray-500">{q?.marks} mark{q?.marks === 1 ? '' : 's'}</span>
+      {/* Quiet navigator — numbered dots, hairline at rest */}
+      <nav className="mt-3 flex flex-wrap gap-1.5" aria-label="Question navigator">
+        {questions.map((x, i) => {
+          const isCurrent = i === current;
+          const isAnswered = answered(x.id);
+          return (
+            <button
+              key={x.id}
+              onClick={() => setCurrent(i)}
+              aria-label={`Question ${i + 1} ${isAnswered ? 'answered' : 'unanswered'}`}
+              aria-current={isCurrent ? 'true' : undefined}
+              className={cn(
+                'tnum h-8 w-8 rounded-[8px] border font-mono text-xs transition-colors',
+                isCurrent && 'ring-2 ring-emerald ring-offset-2 ring-offset-paper',
+                isAnswered
+                  ? 'border-ink bg-ink font-semibold text-white'
+                  : 'border-line bg-white text-muted-foreground hover:border-ink2 hover:text-ink2'
+              )}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Question card — the most whitespace on the page */}
+      <div className="card mt-3 p-6 shadow-lift sm:p-8">
+        <div className="registry-eyebrow">{inSectionB ? 'Section B — Theory' : 'Section A — Objective'}</div>
+        <div className="mt-2 flex items-start justify-between gap-3">
+          <h2 className="text-xl font-medium leading-relaxed text-ink">Q{current + 1}. {q?.text}</h2>
+          <span className="tnum shrink-0 font-mono text-xs text-muted-foreground">{q?.marks} mark{q?.marks === 1 ? '' : 's'}</span>
         </div>
 
         {q?.type === 'mcq' ? (
-          <div className="mt-4 space-y-2">
-            {(q.options ?? []).map((opt, i) => (
-              <label key={i} className="flex items-center gap-2 rounded border border-gray-200 p-2 hover:bg-gray-50">
-                <input
-                  type="radio"
-                  name={q.id}
-                  checked={answers[q.id] === i}
-                  onChange={() => onChangeAnswer(q.id, i)}
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
+          <div className="mt-6 space-y-2.5" role="radiogroup" aria-label={`Question ${current + 1} options`}>
+            {(q.options ?? []).map((opt, i) => {
+              const checked = answers[q.id] === i;
+              return (
+                <label
+                  key={i}
+                  className={cn(
+                    'flex cursor-pointer items-center gap-3 rounded-[10px] border p-3.5 text-[1em] leading-relaxed transition-colors',
+                    checked ? 'border-emerald bg-[#ECFDF3]' : 'border-line bg-white hover:bg-paper'
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={q.id}
+                    checked={checked}
+                    onChange={() => onChangeAnswer(q.id, i)}
+                    className="shrink-0"
+                  />
+                  <span>{opt}</span>
+                </label>
+              );
+            })}
           </div>
         ) : (
-          <div className="mt-4">
-            <textarea
+          <div className="mt-6">
+            <Textarea
               value={(answers[q?.id ?? ''] as string) ?? ''}
               onChange={(e) => onChangeAnswer(q!.id, e.target.value)}
               rows={8}
               placeholder="Type your answer… (plain text)"
-              className="w-full rounded border border-gray-300 p-3 text-base leading-relaxed"
+              className="leading-relaxed"
+              aria-label={`Answer for question ${current + 1}`}
             />
-            <div className="mt-1 flex justify-between">
+            <div className="mt-2 flex flex-wrap justify-between gap-2">
               <WordCounter count={wordCount((answers[q?.id ?? ''] as string) ?? '')} />
-              <span className="text-xs text-gray-400">Saved ✓ {savedAt || fmtClock()}</span>
+              <span className="tnum flex items-center gap-1 font-mono text-xs text-muted-foreground">Saved {savedAt || fmtClock()}<span aria-hidden="true"><HIcon icon={Tick01Icon} size={12} /></span></span>
             </div>
           </div>
         )}
 
-        <div className="mt-5 flex justify-between">
-          <button onClick={() => setCurrent((c) => Math.max(0, c - 1))} disabled={current === 0} className="rounded border px-4 py-1.5 disabled:opacity-40">Previous</button>
-          <button onClick={() => setCurrent((c) => Math.min(questions.length - 1, c + 1))} disabled={current === questions.length - 1} className="rounded border px-4 py-1.5 disabled:opacity-40">Next</button>
+        <div className="mt-8 flex justify-between gap-2 border-t border-line pt-5">
+          <Button variant="outline" onClick={() => setCurrent((c) => Math.max(0, c - 1))} disabled={current === 0}><span aria-hidden="true"><HIcon icon={ArrowLeft01Icon} size={16} /></span>Previous</Button>
+          <Button variant="outline" onClick={() => setCurrent((c) => Math.min(questions.length - 1, c + 1))} disabled={current === questions.length - 1}>Next<span aria-hidden="true"><HIcon icon={ArrowRight01Icon} size={16} /></span></Button>
         </div>
       </div>
 
       <div className="mt-4 flex justify-end">
-        <button onClick={() => setShowSubmit(true)} className="rounded-lg bg-teal px-5 py-2.5 font-medium text-white hover:opacity-90">Submit</button>
+        <Button variant="accent" size="lg" onClick={() => setShowSubmit} className="w-full sm:w-auto"><span aria-hidden="true"><HIcon icon={Tick01Icon} size={16} /></span>Submit</Button>
       </div>
 
       {showSubmit && (
@@ -233,15 +294,15 @@ export default function CandidateExam() {
           onClose={() => setShowSubmit(false)}
           footer={
             <>
-              <button onClick={() => setShowSubmit(false)} className="rounded border px-4 py-1.5">Cancel</button>
-              <button onClick={() => { setShowSubmit(false); void doSubmit(); }} className="rounded bg-teal px-4 py-1.5 text-white">Confirm submit</button>
+              <Button variant="outline" onClick={() => setShowSubmit(false)}>Cancel</Button>
+              <Button variant="accent" onClick={() => { setShowSubmit(false); void doSubmit(); }}>Confirm submit</Button>
             </>
           }
         >
-          <p className="text-sm text-gray-700">Once confirmed, your answers are locked.</p>
-          <ul className="mt-3 space-y-1 text-sm">
-            <li>Answered: <strong>{answeredCount}</strong> / {questions.length}</li>
-            <li>Unanswered: <strong className={unansweredCount ? 'text-amber-700' : ''}>{unansweredCount}</strong></li>
+          <p className="text-sm text-ink2">Once confirmed, your answers are locked.</p>
+          <ul className="mt-3 space-y-1 text-sm text-ink2">
+            <li>Answered: <strong className="tnum font-mono">{answeredCount}</strong> / {questions.length}</li>
+            <li>Unanswered: <strong className="tnum font-mono">{unansweredCount}</strong></li>
           </ul>
         </Modal>
       )}

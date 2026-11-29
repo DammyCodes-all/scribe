@@ -5,8 +5,14 @@ export default {
   theme: {
   	extend: {
   		colors: {
-  			navy: '#1E3A5F',
-  			teal: '#2A9D8F',
+  			navy: '#101828',
+  			ink: '#101828',
+  			ink2: '#344054',
+  			paper: '#FAFAF9',
+  			line: '#EAECF0',
+  			teal: '#0E7C5B',
+  			emerald: '#0E7C5B',
+  			gold: '#C6A664',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
@@ -34,6 +40,7 @@ export default {
   				foreground: 'hsl(var(--accent-foreground))'
   			},
   			destructive: 'hsl(var(--destructive))',
+  			danger: '#B42318',
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -57,18 +64,36 @@ export default {
   		},
   		fontFamily: {
   			sans: [
+  				'Figtree',
   				'Inter',
   				'system-ui',
   				'sans-serif'
+  			],
+  			display: [
+  				'Sora',
+  				'Figtree',
+  				'system-ui',
+  				'sans-serif'
+  			],
+  			mono: [
+  				'"Fira Code"',
+  				'ui-monospace',
+  				'SFMono-Regular',
+  				'Menlo',
+  				'monospace'
   			]
   		},
   		maxWidth: {
-  			content: '1200px'
+  			content: '1120px'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
+  		},
+  		boxShadow: {
+  			registry: '0 1px 2px rgba(16,24,40,.06)',
+  			lift: '0 4px 12px rgba(16,24,40,.08)'
   		}
   	}
   },

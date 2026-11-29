@@ -3,6 +3,7 @@
 export const STATE_KEY = 'scribe.state.v1';
 export const SCORE_CACHE_KEY = 'scribe.scoreCache.v1';
 export const DRAFT_KEY = 'scribe.draft.v1';
+export const REVIEW_STASH_KEY = 'scribe.reviewStash.v1';
 
 export function loadJSON<T>(key: string, fallback: T): T {
   try {

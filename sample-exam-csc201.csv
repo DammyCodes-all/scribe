@@ -1,0 +1,9 @@
+Section,Question,OptionA,OptionB,OptionC,OptionD,CorrectAnswer,Marks,Type
+A,What is the primary function of the CPU in a computer?,Store files permanently,Execute instructions and process data,Connect to the internet,Display output on the monitor,B,1,mcq
+A,Which of the following best describes RAM?,Permanent storage for files,Temporary working memory lost when power is off,The computer's operating system,A type of printer,A,1,mcq
+A,What is the binary representation of the decimal number 10?,1010,1001,1100,1011,A,1,mcq
+A,What is the main purpose of an operating system?,Create documents,Manage hardware resources and run applications,Browse the internet,Design graphics,B,1,mcq
+A,Which of the following best defines a database?,A word processing tool,An organized collection of related data,A computer virus,A programming language,B,1,mcq
+B,Differentiate between a compiler and an interpreter.,,,,,"A compiler translates the entire source program into machine code before execution producing an executable file which runs faster. An interpreter translates and executes the source program line by line without producing an executable making debugging easier since errors are reported immediately.",10,theory
+B,What is database normalisation? State two of its benefits.,,,,,"Normalisation is the process of organising data into tables to reduce redundancy and duplication. Benefits: improves data integrity and consistency; avoids update insertion and deletion anomalies; makes the database easier to maintain.",10,theory
+B,Explain the role of an operating system.,,,,,"The operating system manages hardware resources such as the CPU and memory. It provides a user interface for interaction. It manages files and memory allocation. It runs and schedules applications and processes.",10,theory

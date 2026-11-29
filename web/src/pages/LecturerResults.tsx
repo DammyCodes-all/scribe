@@ -1,13 +1,24 @@
 import { useMemo } from 'react';
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useNavigate } from 'react-router-dom';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
 import { useStore } from '../store';
 import { grade } from '../scoring';
-import TooltipComp from '../components/Tooltip';
 import { useToast } from '../components/Toast';
+import HIcon from '../components/HIcon';
+import { ArrowLeft01Icon, CheckmarkBadge01Icon, Tick01Icon } from '@hugeicons/core-free-icons';
+import { Button } from '@/components/ui/button';
+import StatCard from '../components/StatCard';
+import EmptyState from '../components/EmptyState';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip as UiTooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const TOTAL = 35;
 
+// Logic unchanged — restyled to the Senate Registry system.
+// Release gating, grade boundaries, stats, lock behaviour all identical.
 export default function LecturerResults() {
+  const navigate = useNavigate();
   const { scripts, totalFor, objectiveScore, canRelease, reviewRemaining, releaseResults, released, role } = useStore();
   const { toast } = useToast();
 
@@ -37,70 +48,124 @@ export default function LecturerResults() {
 
   function onRelease() { releaseResults(); toast('Results released.', 'success'); }
 
+  const gateReason = canRelease
+    ? 'All flagged / review-needed answers reviewed'
+    : `${reviewRemaining} answer${reviewRemaining === 1 ? '' : 's'} still need review`;
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold text-navy">Results & release</h1>
-        <TooltipComp text={canRelease ? 'All flagged / review-needed answers reviewed' : `${reviewRemaining} answer${reviewRemaining === 1 ? '' : 's'} still need review`}>
-          <span>
-            <button onClick={onRelease} disabled={!canRelease || released}
-              className="rounded-lg bg-navy px-4 py-2 font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">
-              {released ? 'Results released' : 'Release results'}
-            </button>
-          </span>
-        </TooltipComp>
-      </div>
-
-      {released && <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">✓ Results released. Table is locked. Candidates can now view results.</div>}
-      {!canRelease && !released && <p className="text-sm text-amber-700">Release disabled: {reviewRemaining} answer{reviewRemaining === 1 ? '' : 's'} still need review.</p>}
-      {role === 'candidate' && !released && <p className="text-sm text-gray-500">Candidate “view result” is available only after release.</p>}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Mean" value={stats.mean} />
-        <Stat label="Highest" value={stats.highest} />
-        <Stat label="Lowest" value={stats.lowest} />
-        <Stat label="Pass rate" value={`${stats.pass}%`} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="rounded-lg border border-gray-200 bg-white p-4 lg:col-span-2">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr><th className="px-3 py-2">Script</th><th className="px-3 py-2">Objective /5</th><th className="px-3 py-2">Theory /30</th><th className="px-3 py-2">Total /35</th><th className="px-3 py-2">%</th><th className="px-3 py-2">Grade</th></tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr><td colSpan={6} className="px-3 py-6 text-center text-gray-400">No scripts.</td></tr>
-              ) : rows.map((r) => (
-                <tr key={r.id} className="border-t border-gray-100">
-                  <td className="px-3 py-2 font-mono">{r.id}</td>
-                  <td className="px-3 py-2">{r.objective}</td>
-                  <td className="px-3 py-2">{r.theory}</td>
-                  <td className="px-3 py-2">{r.total}</td>
-                  <td className="px-3 py-2">{r.pct}</td>
-                  <td className="px-3 py-2 font-medium">{r.grade}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div className="mx-auto max-w-4xl space-y-5">
+      {/* Page head — registry rule */}
+      <div>
+        <div className="registry-eyebrow">Lecturer · Results · CSC 201</div>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="registry-title text-[32px]">Results &amp; release</h1>
+          <Button variant="outline" onClick={() => navigate('/lecturer')}><span aria-hidden><HIcon icon={ArrowLeft01Icon} size={16} /></span> Back</Button>
         </div>
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-          <h2 className="mb-2 text-sm font-semibold text-navy">Score distribution by grade</h2>
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dist}>
-                <XAxis dataKey="grade" /><YAxis allowDecimals={false} /><Tooltip />
-                <Bar dataKey="count" fill="#2A9D8F" />
-              </BarChart>
-            </ResponsiveContainer>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <p className="tnum font-mono text-xs text-muted-foreground" aria-live="polite">{gateReason}</p>
+          <div className="flex flex-col items-stretch gap-1.5">
+            <TooltipProvider>
+              <UiTooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex">
+                    <Button
+                      variant={canRelease && !released ? 'accent' : 'outline'}
+                      onClick={onRelease}
+                      disabled={!canRelease || released}
+                      className="w-full sm:w-auto"
+                    >
+                      <span aria-hidden><HIcon icon={CheckmarkBadge01Icon} size={16} /></span> {released ? 'Results released' : 'Release results'}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{gateReason}</TooltipContent>
+              </UiTooltip>
+            </TooltipProvider>
+            {!released && (
+              <p className={`text-xs ${canRelease ? 'text-muted-foreground' : 'font-medium text-ink'}`} aria-live="polite">
+                {canRelease
+                  ? 'All flagged / review-needed answers reviewed'
+                  : `Release disabled: ${reviewRemaining} answer${reviewRemaining === 1 ? '' : 's'} still need review.`}
+              </p>
+            )}
           </div>
-          <p className="mt-1 text-xs text-gray-400">A≥70 B≥60 C≥50 D≥45 E≥40 F&lt;40</p>
         </div>
+        <p className="mt-1 text-[15px] text-ink2">
+          {rows.length === 0
+            ? 'No scripts yet — totals and grades land here once marking finishes.'
+            : `${rows.length} script${rows.length === 1 ? '' : 's'} · ${reviewRemaining} answer${reviewRemaining === 1 ? '' : 's'} awaiting review · release ${released ? 'unlocked' : 'locked'}.`}
+          {' '}Objective /5 · theory /30 · total /35. Release unlocks only after every flagged answer is reviewed.
+        </p>
+        <div className="registry-rule" />
       </div>
+
+      {released && <p className="border-l-2 border-emerald pl-3 text-[13px] text-ink2" role="status"><span aria-hidden className="mr-1 inline-block align-[-2px]"><HIcon icon={Tick01Icon} size={14} /></span>Results released. Table is locked. Candidates can now view results.</p>}
+      {role === 'candidate' && !released && <p className="text-sm text-muted-foreground">Candidate “view result” is available only after release.</p>}
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Mean" value={stats.mean} />
+        <StatCard label="Highest" value={stats.highest} />
+        <StatCard label="Lowest" value={stats.lowest} />
+        <StatCard label="Pass rate" value={`${stats.pass}%`} />
+      </div>
+
+      {rows.length === 0 ? (
+        <EmptyState art="results" title="No scripts yet">
+          When scripts are marked, totals, grades, and the distribution land here.
+        </EmptyState>
+      ) : (
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-line hover:bg-transparent">
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Script</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Objective /5</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Theory /30</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Total /35</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">%</TableHead>
+                  <TableHead className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Grade</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="tnum">
+                {rows.map((r) => (
+                  <TableRow key={r.id} className="border-line">
+                    <TableCell className="px-4 py-4 font-mono">{r.id}</TableCell>
+                    <TableCell className="px-4 py-4">{r.objective}</TableCell>
+                    <TableCell className="px-4 py-4">{r.theory}</TableCell>
+                    <TableCell className="px-4 py-4">{r.total}</TableCell>
+                    <TableCell className="px-4 py-4">{r.pct}</TableCell>
+                    <TableCell className="px-4 py-4 font-medium">{r.grade}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Score distribution by grade</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={dist}>
+                  <CartesianGrid stroke="#EAECF0" vertical={false} />
+                  <XAxis dataKey="grade" tick={{ fill: '#667085', fontSize: 12 }} tickLine={false} axisLine={{ stroke: '#EAECF0' }} />
+                  <YAxis allowDecimals={false} tick={{ fill: '#667085', fontSize: 12 }} tickLine={false} axisLine={{ stroke: '#EAECF0' }} />
+                  <ChartTooltip cursor={{ fill: '#F2F4F7' }} />
+                  <Bar dataKey="count" fill="#0E7C5B" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="tnum mt-1 font-mono text-xs text-muted-foreground">A≥70 B≥60 C≥50 D≥45 E≥40 F&lt;40</p>
+          </CardContent>
+        </Card>
+      </div>
+      )}
     </div>
   );
-}
-
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return <div className="rounded-lg border border-gray-200 bg-white p-4"><div className="text-sm text-gray-500">{label}</div><div className="mt-1 text-2xl font-semibold text-navy">{value}</div></div>;
 }

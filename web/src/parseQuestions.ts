@@ -10,6 +10,7 @@ const OPTION_RE = /^\s*(?:\(?([A-Da-d])[.)\]]\s*|([A-Da-d])\)\s*)(.+)$/;
 const ANSWER_RE = /^\s*(?:answer|correct(?:\s*answer)?|key)\s*[:\-]\s*\(?([A-Da-d]|[1-4])\)?\s*$/i;
 const MARKS_RE = /\((\d+)\s*marks?\)|\[(\d+)\s*marks?\]/i;
 const NUM_PREFIX_RE = /^\s*(?:\d+[.)]\s*|Q\d+[.)]\s*)/i;
+const MODEL_ANSWER_RE = /^\s*(?:model\s*answer|marking\s*scheme|solution|answer)\s*[:\-]\s*(.+)$/i;
 const SECTION_A_RE = /\bsection\s*a\b/i;
 const SECTION_B_RE = /\bsection\s*b\b/i;
 const SECTION_RE = /\bsection\s*[ab]\b[^\n]*/i;
@@ -47,6 +48,17 @@ export function parseQuestionsFromText(text: string): ExamQuestion[] {
       parseBlock(rest, currentSection, out);
       continue;
     }
+    // A lone marking-scheme block belongs to the previous theory question —
+    // keep the model answer with its question so SBERT can score against it.
+    const last = out[out.length - 1];
+    if (last && !last.modelAnswer && MODEL_ANSWER_RE.test(block)) {
+      const extra = block.split('\n').map((l) => {
+        const m = l.match(MODEL_ANSWER_RE);
+        return m ? m[1].trim() : l.trim();
+      }).filter(Boolean).join(' ');
+      // single letters/digits belong to MCQ keys ("Answer: B"), not model answers
+      if (extra.length > 2) { last.modelAnswer = extra; continue; }
+    }
     parseBlock(block, currentSection, out);
   }
   return out;
@@ -73,6 +85,19 @@ function parseBlock(block: string, section: 'A' | 'B', out: ExamQuestion[]): voi
     if (correctIndex < 0 || correctIndex > 3) correctIndex = 0;
     out.push({ id: uid(), type: 'mcq', text: questionText, marks, options, correctIndex, section });
   } else if (questionText) {
-    out.push({ id: uid(), type: 'theory', text: questionText, marks: Number.isFinite(marks) ? marks : 5, section });
+    // A model answer written inside the same block belongs to scoring, not the stem.
+    const modelBits = bodyLines
+      .filter((l) => MODEL_ANSWER_RE.test(l))
+      .map((l) => (l.match(MODEL_ANSWER_RE)?.[1] ?? '').trim())
+      .filter(Boolean);
+    if (modelBits.length > 0) {
+      questionText = bodyLines
+        .filter((l) => !MODEL_ANSWER_RE.test(l))
+        .join(' ')
+        .replace(NUM_PREFIX_RE, '')
+        .trim();
+    }
+    if (!questionText) return;
+    out.push({ id: uid(), type: 'theory', text: questionText, marks: Number.isFinite(marks) ? marks : 5, modelAnswer: modelBits.length > 0 ? modelBits.join(' ') : undefined, section });
   }
 }

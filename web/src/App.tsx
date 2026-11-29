@@ -20,6 +20,7 @@ import AdminAudit from './pages/AdminAudit';
 import AdminStatus from './pages/AdminStatus';
 import Architecture from './pages/Architecture';
 import Evaluation from './pages/Evaluation';
+import Styleguide from './pages/Styleguide';
 
 export default function App() {
   return (
@@ -49,6 +50,7 @@ export default function App() {
               <Route path="/admin/status" element={<AdminStatus />} />
               <Route path="/architecture" element={<Architecture />} />
               <Route path="/evaluation" element={<Evaluation />} />
+              <Route path="/styleguide" element={<Styleguide />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

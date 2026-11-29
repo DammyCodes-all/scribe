@@ -1,10 +1,27 @@
 // Exam store — localStorage-persisted (no backend). Additive to main app.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Exam, ExamQuestion, ExamSubmission } from './examTypes';
+import type { Exam, ExamQuestion, ExamSubmission, TheorySuggestion } from './examTypes';
+import { ensureTheoryScoring, suggestTheoryMark } from './examScoring';
 import { loadJSON, saveJSON } from './storage';
 
 const EXAM_KEY = 'scribe.exams.v1';
 const SUB_KEY = 'scribe.examSubmissions.v1';
+
+/**
+ * Why an exam cannot be released yet. Empty = ready to release.
+ * Release requires every theory answer in every submission to carry a final mark.
+ */
+export function releaseBlockers(exam: Exam, subs: ExamSubmission[]): string[] {
+  if (subs.length === 0) return ['No submissions yet — nothing to release.'];
+  let unmarked = 0;
+  for (const s of subs) {
+    for (const q of exam.questions) {
+      if (q.type === 'theory' && s.theoryMarks[q.id] == null) unmarked += 1;
+    }
+  }
+  if (unmarked > 0) return [`${unmarked} theory answer${unmarked === 1 ? '' : 's'} still need${unmarked === 1 ? 's' : ''} a final mark.`];
+  return [];
+}
 
 function uid(prefix: string): string { return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`; }
 
@@ -26,7 +43,8 @@ export interface ExamStore {
   updateQuestion: (examId: string, questionId: string, patch: Partial<ExamQuestion>) => void;
   deleteQuestion: (examId: string, questionId: string) => void;
   findByCourseCode: (code: string) => Exam | undefined;
-  submitExam: (examId: string, answers: Record<string, string | number>) => ExamSubmission | null;
+  submitExam: (examId: string, answers: Record<string, string | number>) => Promise<ExamSubmission | null>;
+  deleteSubmission: (submissionId: string) => void;
   markTheory: (submissionId: string, questionId: string, mark: number) => void;
 }
 
@@ -80,28 +98,74 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
     return exams.find((x) => (x.courseCode ?? '').trim().toLowerCase() === c);
   }, [exams]);
 
-  const submitExam = useCallback((examId: string, answers: Record<string, string | number>): ExamSubmission | null => {
+  const submitExam = useCallback(async (examId: string, answers: Record<string, string | number>): Promise<ExamSubmission | null> => {
     const exam = exams.find((x) => x.id === examId);
     if (!exam) return null;
+    // Idempotent: same exam + identical answers never creates a second script
+    // (kills double-click / timer-plus-manual races).
+    const fingerprint = JSON.stringify(answers);
+    const dupe = submissions.find((s) => s.examId === examId && JSON.stringify(s.answers) === fingerprint);
+    if (dupe) return dupe;
+
     const mcqs = exam.questions.filter((q) => q.type === 'mcq');
     let correct = 0;
     for (const q of mcqs) if (answers[q.id] === q.correctIndex) correct += 1;
+
+    // Ensure every theory question carries scoring support (auto-derived once,
+    // persisted to the exam so the lecturer sees the same rubric).
+    const ensured = exam.questions.map(ensureTheoryScoring);
+    if (JSON.stringify(ensured) !== JSON.stringify(exam.questions)) {
+      setExams((xs) => xs.map((x) => (x.id === examId ? { ...x, questions: ensured } : x)));
+    }
+
+    // Advisory SBERT scoring per theory answer (service → cache → offline fallback).
+    // Lecturer always has the final say — these only *suggest*.
+    const siblings = submissions.filter((s) => s.examId === examId);
+    // Human-readable script serials (CSC201/2026/001), sequential per exam.
+    // Never reused, even after a deletion — the id is part of the audit trail.
+    const taken = new Set(submissions.map((s) => s.id));
+    const code = exam.courseCode.replace(/\s+/g, '').toUpperCase() || 'GEN';
+    const year = new Date().getFullYear();
+    let seq = siblings.length + 1;
+    let id = `${code}/${year}/${String(seq).padStart(3, '0')}`;
+    while (taken.has(id)) { seq += 1; id = `${code}/${year}/${String(seq).padStart(3, '0')}`; }
+    const submittedAt = new Date().toISOString();
+    const scored = ensured.filter((q) => q.type === 'theory');
+    const results = await Promise.all(
+      scored.map(async (q) => ({
+        qid: q.id,
+        r: await suggestTheoryMark(examId, id, q, typeof answers[q.id] === 'string' ? (answers[q.id] as string) : '', siblings),
+      }))
+    );
+    const suggestions: Record<string, TheorySuggestion> = {};
+    for (const { qid, r } of results) if (r) suggestions[qid] = r;
+
     const submission: ExamSubmission = {
-      id: uid('sub'), examId, courseCode: exam.courseCode, answers,
+      id, examId, courseCode: exam.courseCode, answers,
       objectiveScore: correct, objectiveTotal: mcqs.length,
-      submittedAt: new Date().toISOString(), theoryMarks: {},
+      submittedAt, theoryMarks: {}, suggestions,
     };
-    setSubmissions((ss) => [submission, ...ss]);
-    return submission;
-  }, [exams]);
+    // Re-check under the fresh id: a twin racing us wins, we defer to it.
+    let finalSub: ExamSubmission = submission;
+    setSubmissions((ss) => {
+      const twin = ss.find((s) => s.examId === examId && JSON.stringify(s.answers) === fingerprint);
+      if (twin) { finalSub = twin; return ss; }
+      return [submission, ...ss];
+    });
+    return finalSub;
+  }, [exams, submissions]);
 
   const markTheory = useCallback((submissionId: string, questionId: string, mark: number) => {
     setSubmissions((ss) => ss.map((s) => (s.id === submissionId ? { ...s, theoryMarks: { ...s.theoryMarks, [questionId]: mark } } : s)));
   }, []);
 
+  const deleteSubmission = useCallback((submissionId: string) => {
+    setSubmissions((ss) => ss.filter((s) => s.id !== submissionId));
+  }, []);
+
   const value: ExamStore = {
     exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased,
-    addQuestion, updateQuestion, deleteQuestion, findByCourseCode, submitExam, markTheory,
+    addQuestion, updateQuestion, deleteQuestion, findByCourseCode, submitExam, deleteSubmission, markTheory,
   };
   return <ExamContext.Provider value={value}>{children}</ExamContext.Provider>;
 }

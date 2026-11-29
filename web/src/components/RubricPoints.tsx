@@ -1,13 +1,13 @@
 import type { RubricPoint, ScorePoint } from '../types';
 
-/** Rubric points highlighted: covered = green, missed = red. */
+/** Rubric points: covered = emerald wash, missed = heavier gray. */
 export default function RubricPoints({ rubric, points }: { rubric: RubricPoint[]; points?: ScorePoint[] }) {
   const byId = new Map((points ?? []).map((p) => [p.rubricId, p]));
   return (
     <ul className="space-y-1.5">
       {rubric.map((rp) => {
         const p = byId.get(rp.id);
-        const cls = p ? (p.covered ? 'border-green-300 bg-green-50' : 'border-red-300 bg-red-50') : 'border-gray-200';
+        const cls = p ? (p.covered ? 'border-emerald/40 bg-[#ECFDF3]' : 'border-slate-300 bg-slate-100') : 'border-line';
         return (
           <li key={rp.id} className={`rounded border px-3 py-2 text-sm ${cls}`}>
             <div className="flex items-start justify-between gap-2">

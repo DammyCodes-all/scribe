@@ -1,0 +1,293 @@
+{
+  "components": [
+    {
+      "css": ".ds-btn-primary { background: #101828; color: #FFFFFF; padding: 10px 16px; border: none; border-radius: 10px; font-family: \"Inter\", system-ui, sans-serif; font-weight: 600; font-size: 14px; min-height: 40px; transition: background 0.15s; } .ds-btn-primary:hover { background: #1D2939; } .ds-btn-primary:focus-visible { outline: 2px solid #0E7C5B; outline-offset: 2px; }",
+      "description": "Default action. Ink background, white text. Use for secondary progression.",
+      "html": "<button class=\"ds-btn-primary\">Continue</button>",
+      "kind": "button",
+      "name": "Primary Button",
+      "refersTo": "button-primary"
+    },
+    {
+      "css": ".ds-btn-accent { background: #0E7C5B; color: #FFFFFF; padding: 10px 16px; border: none; border-radius: 10px; font-family: \"Inter\", system-ui, sans-serif; font-weight: 600; font-size: 14px; min-height: 40px; transition: background 0.15s; } .ds-btn-accent:hover { background: #0B6B4E; } .ds-btn-accent:focus-visible { outline: 2px solid #0E7C5B; outline-offset: 2px; }",
+      "description": "The one forward action per surface: Submit, Review, Release.",
+      "html": "<button class=\"ds-btn-accent\">Submit exam</button>",
+      "kind": "button",
+      "name": "Accent Button",
+      "refersTo": "button-accent"
+    },
+    {
+      "css": ".ds-card { background: #FFFFFF; color: #101828; border: 1px solid #EAECF0; border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(16,24,40,.06); font-family: \"Inter\", system-ui, sans-serif; } .ds-card:hover { box-shadow: 0 4px 12px rgba(16,24,40,.08); }",
+      "description": "Quiet white surface on paper ground. One card per job.",
+      "html": "<div class=\"ds-card\">Card content</div>",
+      "kind": "card",
+      "name": "Card",
+      "refersTo": "card"
+    },
+    {
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; color: #344054; border: 1px solid #EAECF0; border-radius: 999px; padding: 4px 10px; font-family: \"Inter\", system-ui, sans-serif; font-size: 12px; font-weight: 500; } .ds-chip i { width: 8px; height: 8px; border-radius: 999px; background: #0E7C5B; display: inline-block; }",
+      "description": "Status is always dot + word, never colour alone.",
+      "html": "<span class=\"ds-chip\"><i></i>Needs review</span>",
+      "kind": "chip",
+      "name": "Status Chip",
+      "refersTo": "chip-status"
+    },
+    {
+      "css": ".ds-input { background: #FFFFFF; color: #101828; border: 1px solid #EAECF0; border-radius: 10px; padding: 10px 12px; font-family: \"Inter\", system-ui, sans-serif; font-size: 15px; min-height: 40px; width: 100%; } .ds-input:focus { outline: none; border-color: #0E7C5B; box-shadow: 0 0 0 3px rgba(14,124,91,.18); }",
+      "description": "Text field with emerald focus ring.",
+      "html": "<input class=\"ds-input\" placeholder=\"Type your answer\" />",
+      "kind": "input",
+      "name": "Text Input",
+      "refersTo": "input"
+    },
+    {
+      "css": ".ds-stamp { display: inline-block; font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; background: #fff; border: 1px dashed #C6A664; border-radius: 8px; padding: 3px 10px; color: #101828; font-variant-numeric: tabular-nums; }",
+      "description": "Script IDs render as stamped evidence, e.g. SCR-009.",
+      "html": "<span class=\"ds-stamp\">SCR-009</span>",
+      "kind": "custom",
+      "name": "Receipt Stamp",
+      "refersTo": "chip-status"
+    }
+  ],
+  "extensions": {
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "480px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1120px"
+      }
+    ],
+    "colorMeta": {
+      "emerald": {
+        "canonical": "#0E7C5B",
+        "displayName": "Senate Emerald",
+        "role": "primary",
+        "tonalRamp": [
+          "#06281e",
+          "#0b3f31",
+          "#0e5c46",
+          "#0e7c5b",
+          "#16906c",
+          "#32b68c",
+          "#7ed9b8",
+          "#cdf0e0"
+        ]
+      },
+      "ink": {
+        "canonical": "#101828",
+        "displayName": "Registry Ink",
+        "role": "primary",
+        "tonalRamp": [
+          "#0b1220",
+          "#101828",
+          "#1d2939",
+          "#344054",
+          "#475467",
+          "#667085",
+          "#98a2b3",
+          "#d0d5dd"
+        ]
+      },
+      "line": {
+        "canonical": "#EAECF0",
+        "displayName": "Hairline",
+        "role": "neutral",
+        "tonalRamp": [
+          "#d0d5dd",
+          "#dfe3e8",
+          "#e4e7ec",
+          "#EAECF0",
+          "#eef1f4",
+          "#f2f4f7",
+          "#f9fafb",
+          "#ffffff"
+        ]
+      },
+      "muted": {
+        "canonical": "#667085",
+        "displayName": "Muted Slate",
+        "role": "neutral",
+        "tonalRamp": [
+          "#1d2939",
+          "#344054",
+          "#475467",
+          "#667085",
+          "#98a2b3",
+          "#b6bcc8",
+          "#d0d5dd",
+          "#eef1f4"
+        ]
+      },
+      "paper": {
+        "canonical": "#FAFAF9",
+        "displayName": "Registry Paper",
+        "role": "neutral",
+        "tonalRamp": [
+          "#e8e6e1",
+          "#efede8",
+          "#f2f0eb",
+          "#f5f4f0",
+          "#FAFAF9",
+          "#fbfaf8",
+          "#fdfdfc",
+          "#ffffff"
+        ]
+      },
+      "surface": {
+        "canonical": "#FFFFFF",
+        "displayName": "Surface White",
+        "role": "neutral",
+        "tonalRamp": [
+          "#e4e7ec",
+          "#eef1f4",
+          "#f2f4f7",
+          "#f9fafb",
+          "#fcfcfd",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "slate-tint": {
+        "role": "neutral",
+        "displayName": "Slate Tint",
+        "canonical": "#F2F4F7",
+        "tonalRamp": [
+          "#d0d5dd",
+          "#dfe3e8",
+          "#e4e7ec",
+          "#EAECF0",
+          "#eef1f4",
+          "#F2F4F7",
+          "#f9fafb",
+          "#ffffff"
+        ]
+      },
+      "emerald-wash": {
+        "role": "primary",
+        "displayName": "Emerald Wash",
+        "canonical": "#ECFDF3",
+        "tonalRamp": [
+          "#06281e",
+          "#0b3f31",
+          "#0e5c46",
+          "#0e7c5b",
+          "#16906c",
+          "#7ed9b8",
+          "#cdf0e0",
+          "#ECFDF3"
+        ]
+      },
+      "emerald-deep": {
+        "role": "primary",
+        "displayName": "Emerald Deep",
+        "canonical": "#074E37",
+        "tonalRamp": [
+          "#041a13",
+          "#06281e",
+          "#0b3f31",
+          "#074E37",
+          "#0e5c46",
+          "#0e7c5b",
+          "#16906c",
+          "#32b68c"
+        ]
+      }
+    },
+    "motion": [
+      {
+        "name": "ease-standard",
+        "purpose": "Default easing for state transitions.",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "registry",
+        "purpose": "Cards at rest.",
+        "value": "0 1px 2px rgba(16,24,40,.06)"
+      },
+      {
+        "name": "lift",
+        "purpose": "Hovered cards, open modals, exam question card.",
+        "value": "0 4px 12px rgba(16,24,40,.08)"
+      }
+    ],
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and controls. Figtree 15px/24."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero only. Sora Bold tight."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles. Sora Bold tight."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Eyebrows, table headers, stamps. Fira Code uppercase."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and section titles. Figtree semibold."
+      }
+    }
+  },
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "narrative": {
+    "dos": [
+      "Do show only the job's data: candidate sees progress + time + words; lecturer sees decision + reason + Approve/Override; internals (K/S/\u03b8/raw sims) hide behind \"Why this suggestion?\".",
+      "Do keep the prototype strip on every page \u2014 slim ink bar, mono 12px, gold left rule.",
+      "Do keep advisory language verbatim (\"Suggested marks are advisory. Final marks are set by the lecturer.\") and \"To be measured during pilot\" pills.",
+      "Do preserve blind marking (no candidate names in lecturer views) and append-only audit with newest-first filter."
+    ],
+    "donts": [
+      "Don't introduce a third hue anywhere \u2014 no gold, blue, red, amber, or green beyond the emerald scale.",
+      "Don't display K/S/\u03b8, cache keys, raw similarities, or audit internals at top level \u2014 disclose on demand.",
+      "Don't invent evaluation numbers, testimonials, or benchmarks \u2014 pilot placeholders stay.",
+      "Don't remove autosave, power-failure recovery, text-size/contrast controls, or release gating for visual cleanliness."
+    ],
+    "keyCharacteristics": [
+      "Paper ground (#FAFAF9), white surfaces, ink text \u2014 no grey washes or gradient fills.",
+      "Two colours only: ink carries structure, emerald marks the resolved and the one action.",
+      "Receipt-stamp IDs (mono, dotted slate border) and tabular numerals everywhere data appears.",
+      "Progressive disclosure: scoring internals hide behind \u201cWhy this suggestion?\u201d unless the task needs them."
+    ],
+    "northStar": "The Senate Registry",
+    "overview": "Scribe reads as an academic registry, not a dashboard template. One calm paper ground, ink serif titles, tabular numerals, and a single emerald action per surface. The system is quiet on purpose: the exam hall has glare, shared machines, and time pressure, so clarity outranks decoration.",
+    "rules": [
+      {
+        "name": "The Two-Colour Rule",
+        "body": "If a third hue appears on any viewport, it is a bug. Status, errors, and flags are carried by ink weight, emerald resolution, and words \u2014 never by new colours.",
+        "section": "colors"
+      },
+      {
+        "body": "Emerald appears on exactly one control per viewport \u2014 the forward action. Everything else is ink or quiet outline.",
+        "name": "The One Action Rule",
+        "section": "colors"
+      },
+      {
+        "body": "Every mark, timer, percentage, and ID sets font-variant-numeric: tabular-nums so columns never jitter.",
+        "name": "The Numbers Are Tabular Rule",
+        "section": "typography"
+      },
+      {
+        "body": "Surfaces are flat at rest. Shadow appears only as a response to state (hover, modal, focus).",
+        "name": "The Flat-By-Default Rule",
+        "section": "elevation"
+      }
+    ]
+  },
+  "schemaVersion": 2,
+  "title": "Design System: Scribe"
+}

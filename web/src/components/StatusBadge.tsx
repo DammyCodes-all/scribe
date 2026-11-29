@@ -1,14 +1,21 @@
 import type { ScriptStatus } from '../types';
-import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
-const MAP: Record<ScriptStatus, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; cls: string }> = {
-  auto: { label: 'Auto-accepted', variant: 'outline', cls: 'border-green-300 bg-green-100 text-green-800' },
-  review: { label: 'Needs review', variant: 'outline', cls: 'border-amber-300 bg-amber-100 text-amber-800' },
-  flagged: { label: 'Flagged: similarity', variant: 'outline', cls: 'border-red-300 bg-red-100 text-red-800' },
-  reviewed: { label: 'Reviewed', variant: 'outline', cls: 'border-blue-300 bg-blue-100 text-blue-800' },
+// Two-colour status language. Emerald = resolved, ink = needs you,
+// hollow = untouched. Meaning comes from dot + word, never from hue variety.
+const MAP: Record<ScriptStatus, { label: string; dot: string; cls: string }> = {
+  auto: { label: 'Auto-accepted', dot: 'bg-emerald', cls: 'border-emerald/40 bg-[#ECFDF3] text-[#074E37]' },
+  review: { label: 'Needs review', dot: 'bg-ink', cls: 'border-line bg-white text-ink' },
+  flagged: { label: 'Flagged · similarity', dot: 'bg-ink', cls: 'border-slate-300 bg-slate-100 text-ink' },
+  reviewed: { label: 'Reviewed', dot: 'bg-emerald', cls: 'border-line bg-white text-muted-foreground' },
 };
 
 export default function StatusBadge({ status }: { status: ScriptStatus | string }) {
-  const m = MAP[status as ScriptStatus] ?? { label: String(status), variant: 'outline' as const, cls: '' };
-  return <Badge variant={m.variant} className={m.cls}>{m.label}</Badge>;
+  const m = MAP[status as ScriptStatus] ?? { label: String(status), dot: 'bg-slate-400', cls: 'border-line bg-white text-ink2' };
+  return (
+    <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium', m.cls)}>
+      <span className={cn('status-dot', m.dot)} aria-hidden />
+      {m.label}
+    </span>
+  );
 }

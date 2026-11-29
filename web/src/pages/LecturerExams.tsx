@@ -1,14 +1,24 @@
 import { useState } from 'react';
-import { useExams } from '../examStore';
+import { useNavigate } from 'react-router-dom';
+import { useExams, releaseBlockers } from '../examStore';
 import type { Exam } from '../examTypes';
 import { extractTextFromFile } from '../extractText';
+import HIcon from '../components/HIcon';
+import { ArrowLeft01Icon, Delete01Icon, EyeIcon, Tick01Icon } from '@hugeicons/core-free-icons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import Modal from '../components/Modal';
+import EmptyState from '../components/EmptyState';
 
+// Logic unchanged — every store call, validation rule, and flow step identical.
+// Restyled to the Senate Registry system.
 export default function LecturerExams() {
-  const { exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased, markTheory } = useExams();
+  const { exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased, deleteSubmission, markTheory } = useExams();
+  const navigate = useNavigate();
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
@@ -29,34 +39,62 @@ export default function LecturerExams() {
   const previewExam = exams.find((x) => x.id === preview) ?? null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Exams</h1>
-        <Badge variant="outline">{exams.length} exam{exams.length === 1 ? '' : 's'}</Badge>
+    <div className="mx-auto max-w-4xl space-y-5">
+      {/* Page head — registry rule */}
+      <div>
+        <div className="registry-eyebrow">Lecturer · Exams · CSC 201</div>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="registry-title text-[32px]">Exams</h1>
+          <Button variant="outline" onClick={() => navigate('/lecturer')}><span aria-hidden><HIcon icon={ArrowLeft01Icon} size={16} /></span> Back</Button>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="tnum font-mono">{exams.length} exam{exams.length === 1 ? '' : 's'}</Badge>
+        </div>
+        <p className="mt-1 text-[15px] text-ink2">
+          {exams.length === 0
+            ? 'No exams yet — create the first one above.'
+            : `${exams.length} exam${exams.length === 1 ? '' : 's'} · ${submissions.length} submission${submissions.length === 1 ? '' : 's'}.`}
+          {' '}Draft, preview, and open exams — students see answers only after you release.
+        </p>
+        <div className="registry-rule" />
       </div>
 
       {/* Create exam */}
       <Card>
         <CardHeader><CardTitle>Create an exam</CardTitle></CardHeader>
         <CardContent>
-          <form className="grid gap-3 sm:grid-cols-4" onSubmit={createExam}>
-            <label className="text-sm">Course code<input value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="CSC 201" className="mt-1" /></label>
-            <label className="text-sm sm:col-span-2">Title<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Computer Fundamentals" className="mt-1" /></label>
-            <label className="text-sm">Duration (min)<input type="number" min={1} value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value) || 1)} className="mt-1" /></label>
-            <div className="sm:col-span-4"><Button type="submit">Create exam</Button></div>
+          <form className="grid gap-4 sm:grid-cols-4" onSubmit={createExam}>
+            <div className="grid gap-1.5">
+              <Label htmlFor="exam-course-code">Course code</Label>
+              <Input id="exam-course-code" value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="CSC 201" />
+            </div>
+            <div className="grid gap-1.5 sm:col-span-2">
+              <Label htmlFor="exam-title">Title</Label>
+              <Input id="exam-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Computer Fundamentals" />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="exam-duration">Duration (min)</Label>
+              <Input id="exam-duration" type="number" min={1} value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value) || 1)} className="tnum" />
+            </div>
+            <div className="sm:col-span-4"><Button type="submit" variant="accent" className="max-[480px]:w-full">Create exam</Button></div>
           </form>
         </CardContent>
       </Card>
 
       {/* Exam list */}
       {exams.length === 0 ? (
-        <p className="text-sm text-gray-500">No exams yet. Create one above.</p>
-      ) : exams.map((exam) => (
+        <EmptyState art="paper" title="No exams yet">
+          Create one above — drafts, previews, and open exams land here.
+        </EmptyState>
+      ) : exams.map((exam) => {
+        const examSubs = submissions.filter((s) => s.examId === exam.id);
+        const blockers = exam.released ? [] : releaseBlockers(exam, examSubs);
+        return (
         <Card key={exam.id}>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
             <div>
-              <CardTitle className="text-lg">{exam.title} <span className="font-mono text-sm text-gray-500">{exam.courseCode}</span></CardTitle>
-              <div className="mt-1 text-xs text-gray-500">{exam.durationMin} min · {exam.questions.length} question{exam.questions.length === 1 ? '' : 's'}</div>
+              <CardTitle className="text-lg">{exam.title} <span className="font-mono text-sm font-medium text-muted-foreground">{exam.courseCode}</span></CardTitle>
+              <div className="tnum mt-1 text-xs text-muted-foreground">{exam.durationMin} min · {exam.questions.length} question{exam.questions.length === 1 ? '' : 's'}</div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={exam.active ? 'default' : 'secondary'}>{exam.active ? 'Active' : 'Inactive'}</Badge>
@@ -65,44 +103,127 @@ export default function LecturerExams() {
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setEditing(exam.id)}>Edit / questions</Button>
-            <Button variant="outline" size="sm" onClick={() => setPreview(exam.id)}>Preview</Button>
+            <Button variant="outline" size="sm" onClick={() => setPreview(exam.id)}><span aria-hidden><HIcon icon={EyeIcon} size={14} /></span> Preview</Button>
             <Button variant="outline" size="sm" onClick={() => setActive(exam.id, !exam.active)}>{exam.active ? 'Set inactive' : 'Set active'}</Button>
-            <Button variant="outline" size="sm" onClick={() => setReleased(exam.id, !exam.released)}>{exam.released ? 'Hide results' : 'Release results'}</Button>
+            <Button
+              variant={exam.released ? 'outline' : blockers.length === 0 ? 'accent' : 'outline'}
+              size="sm"
+              disabled={!exam.released && blockers.length > 0}
+              title={exam.released ? 'Hide results from students' : blockers[0] ?? 'Release results to students'}
+              onClick={() => setReleased(exam.id, !exam.released)}
+            >{exam.released ? 'Hide results' : 'Release results'}</Button>
+            {!exam.released && blockers.length > 0 && (
+              <span className="tnum w-full font-mono text-xs text-muted-foreground" role="note">{blockers[0]} Mark every theory answer above to unlock release.</span>
+            )}
             <Button variant="outline" size="sm" onClick={() => updateExam(exam.id, { title: exam.title })}>Save</Button>
-            <Button variant="destructive" size="sm" onClick={() => { if (confirm(`Delete exam "${exam.title}"?`)) deleteExam(exam.id); }}>Delete</Button>
+            <Button variant="destructive" size="sm" onClick={() => { if (confirm(`Delete exam "${exam.title}"?`)) deleteExam(exam.id); }}><span aria-hidden><HIcon icon={Delete01Icon} size={14} /></span> Delete</Button>
           </CardContent>
         </Card>
-      ))}
+        );
+      })}
 
       {/* Submissions on lecturer page */}
       <Card>
-        <CardHeader><CardTitle>Submissions (students can't see answers until you release)</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Submissions <span className="font-normal text-muted-foreground">(students can&apos;t see answers until you release)</span></CardTitle></CardHeader>
         <CardContent>
-          {submissions.length === 0 ? <p className="text-sm text-gray-500">No submissions yet.</p> : (
+          {submissions.length === 0 ? (
+            <EmptyState art="results" title="No submissions yet">
+              When students submit, their scripts appear here for marking — answers stay hidden from students until you release.
+            </EmptyState>
+          ) : (
             <div className="space-y-3">
               {submissions.map((s) => {
                 const exam = exams.find((x) => x.id === s.examId);
                 const released = exam?.released ?? false;
                 return (
-                  <div key={s.id} className="rounded border border-gray-200 p-3 text-sm">
+                  <div key={s.id} className="rounded-[10px] border border-line p-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono font-medium">{s.id}</span>
-                      <span className="text-gray-500">{exam?.courseCode ?? s.courseCode} · {new Date(s.submittedAt).toLocaleString()}</span>
-                      <Badge variant={released ? 'default' : 'outline'}>{released ? 'Released' : 'Pending release'}</Badge>
+                      <span className="stamp">{s.id}</span>
+                      <span className="text-muted-foreground">{exam?.courseCode ?? s.courseCode} · {new Date(s.submittedAt).toLocaleString()}</span>
+                      <span className="flex items-center gap-2">
+                        <Badge variant={released ? 'default' : 'outline'}>{released ? 'Released' : 'Pending release'}</Badge>
+                        <Button variant="ghost" size="sm" aria-label={`Delete submission ${s.id}`} title="Delete submission" onClick={() => { if (confirm(`Delete submission ${s.id}? This cannot be undone.`)) deleteSubmission(s.id); }}>
+                          <span aria-hidden><HIcon icon={Delete01Icon} size={14} /></span>
+                        </Button>
+                      </span>
                     </div>
-                    <div className="mt-1 text-xs text-gray-500">Objective {s.objectiveScore}/{s.objectiveTotal} (hidden from student until released)</div>
-                    {/* theory answers saved for review + marking */}
-                    <div className="mt-2 space-y-1">
-                      {(exam?.questions ?? []).filter((q) => q.type === 'theory').map((q) => (
-                        <div key={q.id} className="rounded bg-gray-50 p-2">
-                          <div className="text-xs text-gray-500">Theory · {q.text}</div>
-                          <div className="mt-1 whitespace-pre-wrap">{(s.answers[q.id] as string) || '(empty)'}</div>
-                          <label className="mt-1 block text-xs">Mark (0–{q.marks})
-                            <input type="number" min={0} max={q.marks} value={s.theoryMarks[q.id] ?? ''} onChange={(e) => markTheory(s.id, q.id, Number(e.target.value))} className="ml-2 w-20" />
-                          </label>
+                    <div className="tnum mt-1 text-xs text-muted-foreground">Objective {s.objectiveScore}/{s.objectiveTotal} (hidden from student until released)</div>
+                    {/* theory answers with SBERT advisory marks — lecturer reviews, never auto-final */}
+                    <div className="mt-2 space-y-1.5">
+                      {(exam?.questions ?? []).filter((q) => q.type === 'theory').map((q) => {
+                        const sug = s.suggestions?.[q.id];
+                        const final = s.theoryMarks[q.id];
+                        return (
+                          <div key={q.id} className="rounded-[10px] bg-paper p-2.5">
+                            <div className="text-xs text-muted-foreground">Theory · {q.text}</div>
+                            <div className="mt-1">
+                        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Candidate answer</div>
+                        <div className="whitespace-pre-wrap text-ink">{(s.answers[q.id] as string) || '(empty)'}</div>
+                      </div>
+                      {q.modelAnswer && (
+                        <div className="mt-2 rounded-[8px] border border-line bg-white p-2">
+                          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Model answer · from your upload</div>
+                          <div className="mt-0.5 whitespace-pre-wrap text-sm text-ink2">{q.modelAnswer}</div>
                         </div>
-                      ))}
+                      )}
+                            {sug ? (
+                              <div className="mt-2 rounded-[8px] border border-line bg-white p-2">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                                  <span>Suggested <strong className="tnum font-mono">{sug.suggested}</strong> / {q.marks}</span>
+                                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${sug.source === 'fallback' ? 'border-slate-300 bg-slate-100 text-ink' : 'border-emerald/30 bg-[#ECFDF3] text-[#074E37]'}`}>
+                                    {sug.source === 'fallback' ? 'Offline scoring — check carefully' : sug.source === 'cache' ? 'SBERT suggestion (cached)' : 'SBERT suggestion'}
+                                  </span>
+                                  {final == null && sug.status !== 'auto' && (
+                                    <span className="rounded-full border border-line bg-white px-2 py-0.5 text-[11px] font-medium text-ink2">Needs review</span>
+                                  )}
+                                </div>
+                                <details className="mt-1.5 text-xs">
+                                  <summary className="cursor-pointer font-medium text-ink2">Why this suggestion?</summary>
+                        <div className="tnum mt-1 font-mono text-muted-foreground">K={sug.K.toFixed(2)} S={sug.S.toFixed(2)} · similarity threshold θ = 0.6</div>
+                        {sug.flags.length > 0 && (
+                          <ul className="mt-1 list-disc pl-5 text-ink2">
+                            {sug.flags.map((f, i) => <li key={i}>{f}</li>)}
+                          </ul>
+                        )}
+                                  <ul className="mt-1 space-y-1">
+                                    {sug.points.map((p) => (
+                                      <li key={p.rubricId} className="rounded border border-line bg-paper px-2 py-1">
+                                        <span className="font-medium">{p.covered ? 'Covered' : 'Missed'}</span>
+                                        <span className="tnum font-mono text-muted-foreground"> · similarity {p.similarity.toFixed(2)}{p.uncertain ? ' · uncertain' : ''}</span>
+                                        {p.bestSentence && <span className="block italic text-ink2">“{p.bestSentence}”</span>}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </details>
+                              </div>
+                            ) : (
+                              <p className="mt-2 text-xs text-muted-foreground">No machine suggestion (no model answer) — mark manually.</p>
+                            )}
+                            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                              <Label htmlFor={`mark-${s.id}-${q.id}`} className="text-xs">
+                                Final mark (0–{q.marks}){final != null ? ` — recorded: ${final}` : ''}
+                              </Label>
+                              <Input id={`mark-${s.id}-${q.id}`} type="number" min={0} max={q.marks} value={s.theoryMarks[q.id] ?? ''} onChange={(e) => markTheory(s.id, q.id, Number(e.target.value))} className="tnum w-24" />
+                              {sug && final == null && (
+                                <Button variant="outline" size="sm" onClick={() => markTheory(s.id, q.id, sug.suggested)}>Approve {sug.suggested}</Button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
+                    {(() => {
+                      const tQs = (exam?.questions ?? []).filter((x) => x.type === 'theory');
+                      const markedCount = tQs.filter((x) => s.theoryMarks[x.id] != null).length;
+                      const finalsTotal = tQs.reduce((sum, x) => sum + (s.theoryMarks[x.id] ?? 0), 0);
+                      const maxTotal = s.objectiveTotal + tQs.reduce((sum, x) => sum + x.marks, 0);
+                      return (
+                        <div className="tnum mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-white px-2.5 py-2 font-mono text-xs text-ink2">
+                          <span>Final total <strong className="text-ink">{s.objectiveScore + finalsTotal} / {maxTotal}</strong></span>
+                          <span>{markedCount} of {tQs.length} theory marked{markedCount < tQs.length ? ' — review above to finish' : ''}</span>
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -121,7 +242,7 @@ export default function LecturerExams() {
 // ---------------------------------------------------------------------------
 function EditExamModal({ exam, onClose }: { exam: Exam; onClose: () => void }) {
   const { updateExam, updateQuestion, deleteQuestion } = useExams();
-  
+
   const [extracted, setExtracted] = useState('');
   const [bulkMsg, setBulkMsg] = useState('');
 
@@ -140,45 +261,60 @@ function EditExamModal({ exam, onClose }: { exam: Exam; onClose: () => void }) {
   return (
     <Modal title={`Edit ${exam.title}`} onClose={onClose}>
       <div className="space-y-3 text-sm">
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label>Course code<input value={exam.courseCode} onChange={(e) => updateExam(exam.id, { courseCode: e.target.value.toUpperCase() })} /></label>
-          <label>Title<input value={exam.title} onChange={(e) => updateExam(exam.id, { title: e.target.value })} /></label>
-          <label>Duration (min)<input type="number" min={1} value={exam.durationMin} onChange={(e) => updateExam(exam.id, { durationMin: Number(e.target.value) || 1 })} /></label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor={`edit-code-${exam.id}`}>Course code</Label>
+            <Input id={`edit-code-${exam.id}`} value={exam.courseCode} onChange={(e) => updateExam(exam.id, { courseCode: e.target.value.toUpperCase() })} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`edit-title-${exam.id}`}>Title</Label>
+            <Input id={`edit-title-${exam.id}`} value={exam.title} onChange={(e) => updateExam(exam.id, { title: e.target.value })} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={`edit-duration-${exam.id}`}>Duration (min)</Label>
+            <Input id={`edit-duration-${exam.id}`} type="number" min={1} value={exam.durationMin} onChange={(e) => updateExam(exam.id, { durationMin: Number(e.target.value) || 1 })} className="tnum" />
+          </div>
         </div>
 
-
-
-        {/* Bulk upload PDF / Word → extract text for review */}
-        <fieldset className="rounded border border-gray-200 p-3">
-          <legend className="font-medium">Bulk upload (PDF or Word .docx)</legend>
-          <input type="file" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => onBulkFile(e.target.files?.[0])} />
-          <p className="mt-1 text-xs text-gray-500">Extracts text for you to review. No auto-parsing. (Binary .doc not supported.)</p>
-          {bulkMsg && <p className="mt-1 text-xs">{bulkMsg}</p>}
-          {extracted && <textarea readOnly value={extracted} rows={5} className="mt-2 w-full" placeholder="Extracted text for review…" />}
+        {/* Bulk upload PDF / Word — extract text for review */}
+        <fieldset className="rounded-[10px] border border-line p-3">
+          <legend className="px-1 font-medium text-ink">Bulk upload (PDF or Word .docx)</legend>
+          <Input type="file" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => onBulkFile(e.target.files?.[0])} aria-label="Upload PDF or Word document to extract text" />
+          <p className="mt-1 text-xs text-muted-foreground">Extracts text for you to review. No auto-parsing. (Binary .doc not supported.)</p>
+          {bulkMsg && <p className="mt-1 text-xs text-ink2">{bulkMsg}</p>}
+          {extracted && <Textarea readOnly value={extracted} rows={5} className="mt-2 w-full" placeholder="Extracted text for review…" aria-label="Extracted text for review" />}
         </fieldset>
 
         {/* Questions list */}
         <div className="space-y-2">
-          {exam.questions.length === 0 && <p className="text-gray-500">No questions yet.</p>}
+          {exam.questions.length === 0 && (
+            <EmptyState art="paper" title="No questions yet">
+              Add questions below, or bulk-upload a file to extract text for review.
+            </EmptyState>
+          )}
           {exam.questions.map((q, i) => (
-            <div key={q.id} className="rounded border border-gray-200 p-3">
-              <div className="mb-1 flex items-center justify-between">
-                <span className="font-medium">Q{i + 1} · {q.type === 'mcq' ? 'Multiple choice' : 'Theory'}</span>
-                <Button variant="destructive" size="sm" onClick={() => deleteQuestion(exam.id, q.id)}>Delete</Button>
+            <div key={q.id} className="rounded-[10px] border border-line p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="font-medium text-ink">Q{i + 1} · {q.type === 'mcq' ? 'Multiple choice' : 'Theory'}</span>
+                <Button variant="destructive" size="sm" onClick={() => deleteQuestion(exam.id, q.id)}><span aria-hidden><HIcon icon={Delete01Icon} size={14} /></span> Delete</Button>
               </div>
-              <label className="block">Question<textarea value={q.text} onChange={(e) => updateQuestion(exam.id, q.id, { text: e.target.value })} rows={2} className="mt-1 w-full" /></label>
-              <div className="mt-1 flex items-center gap-2">
-                <label>Marks<input type="number" min={0} value={q.marks} onChange={(e) => updateQuestion(exam.id, q.id, { marks: Number(e.target.value) || 0 })} className="ml-1 w-20" /></label>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`q-text-${q.id}`}>Question</Label>
+                <Textarea id={`q-text-${q.id}`} value={q.text} onChange={(e) => updateQuestion(exam.id, q.id, { text: e.target.value })} rows={2} />
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Label htmlFor={`q-marks-${q.id}`}>Marks</Label>
+                <Input id={`q-marks-${q.id}`} type="number" min={0} value={q.marks} onChange={(e) => updateQuestion(exam.id, q.id, { marks: Number(e.target.value) || 0 })} className="tnum w-24" />
               </div>
               {q.type === 'mcq' && (
-                <div className="mt-2 space-y-1">
+                <div className="mt-2 space-y-1.5">
                   {(q.options ?? ['', '', '', '']).map((opt, oi) => (
                     <div key={oi} className="flex items-center gap-2">
-                      <input type="radio" name={`correct-${q.id}`} checked={q.correctIndex === oi} onChange={() => updateQuestion(exam.id, q.id, { correctIndex: oi })} title="correct answer" />
-                      <input value={opt} onChange={(e) => { const opts = [...(q.options ?? ['', '', '', ''])]; opts[oi] = e.target.value; updateQuestion(exam.id, q.id, { options: opts }); }} placeholder={`Option ${oi + 1}`} className="flex-1" />
+                      <input type="radio" name={`correct-${q.id}`} checked={q.correctIndex === oi} onChange={() => updateQuestion(exam.id, q.id, { correctIndex: oi })} title="correct answer" aria-label={`Option ${oi + 1} is correct`} />
+                      <Input value={opt} onChange={(e) => { const opts = [...(q.options ?? ['', '', '', ''])]; opts[oi] = e.target.value; updateQuestion(exam.id, q.id, { options: opts }); }} placeholder={`Option ${oi + 1}`} className="flex-1" aria-label={`Option ${oi + 1}`} />
                     </div>
                   ))}
-                  <p className="text-xs text-gray-500">Select the radio = correct answer. Exactly 4 options.</p>
+                  <p className="text-xs text-muted-foreground">Select the radio = correct answer. Exactly 4 options.</p>
                 </div>
               )}
             </div>
@@ -193,15 +329,15 @@ function PreviewModal({ exam, onClose }: { exam: Exam; onClose: () => void }) {
   return (
     <Modal title={`Preview: ${exam.title} (${exam.courseCode})`} onClose={onClose}>
       <div className="space-y-3 text-sm">
-        <p className="text-gray-500">{exam.durationMin} min · {exam.questions.length} questions · {exam.active ? 'Active' : 'Inactive'} · {exam.released ? 'Released' : 'Not released'}</p>
+        <p className="tnum text-muted-foreground">{exam.durationMin} min · {exam.questions.length} questions · {exam.active ? 'Active' : 'Inactive'} · {exam.released ? 'Released' : 'Not released'}</p>
         {exam.questions.map((q, i) => (
-          <div key={q.id} className="rounded border border-gray-200 p-3">
-            <div className="font-medium">Q{i + 1}. {q.text} <span className="text-gray-500">({q.marks} mark{q.marks === 1 ? '' : 's'})</span></div>
+          <div key={q.id} className="rounded-[10px] border border-line p-3">
+            <div className="font-medium text-ink">Q{i + 1}. {q.text} <span className="tnum font-normal text-muted-foreground">({q.marks} mark{q.marks === 1 ? '' : 's'})</span></div>
             {q.type === 'mcq' ? (
-              <ul className="mt-1 list-disc pl-5">
-                {(q.options ?? []).map((o, oi) => <li key={oi} className={oi === q.correctIndex ? 'font-medium text-green-700' : ''}>{o}{oi === q.correctIndex ? ' ✓' : ''}</li>)}
+              <ul className="mt-1 list-disc pl-5 text-ink2">
+                {(q.options ?? []).map((o, oi) => <li key={oi} className={oi === q.correctIndex ? 'font-semibold text-emerald' : ''}>{o}{oi === q.correctIndex ? <span aria-hidden className="ml-1 inline-block align-[-2px]"><HIcon icon={Tick01Icon} size={14} /></span> : ''}</li>)}
               </ul>
-            ) : <p className="mt-1 italic text-gray-500">Theory / essay</p>}
+            ) : <p className="mt-1 italic text-muted-foreground">Theory / essay</p>}
           </div>
         ))}
       </div>

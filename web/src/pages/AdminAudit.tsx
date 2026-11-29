@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../store';
+import EmptyState from '../components/EmptyState';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export default function AdminAudit() {
   const { audit } = useStore();
@@ -8,38 +12,72 @@ export default function AdminAudit() {
   const rows = useMemo(() => (filter === 'all' ? audit : audit.filter((a) => a.action === filter)), [audit, filter]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Audit log</h1>
-        <label className="text-sm text-gray-600">
-          Filter by action{' '}
-          <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded border border-gray-300 px-2 py-1">
-            <option value="all">all</option>
-            {actions.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
-        </label>
+    <div className="mx-auto max-w-5xl space-y-6">
+      {/* Page head — registry rule */}
+      <div>
+        <div className="registry-eyebrow">Administrator · Audit log</div>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <h1 className="registry-title mt-1 text-[32px]">Audit log</h1>
+        </div>
+        <p className="mt-1 text-[15px] text-ink2">
+          {rows.length} {rows.length === 1 ? 'entry' : 'entries'} · newest first — every consequential action.
+        </p>
+        <p className="mt-3 border-l-2 border-ink pl-3 text-[13px] text-ink2">
+          Append-only — entries cannot be edited or deleted.
+        </p>
+        <div className="registry-rule" />
       </div>
-      <p className="text-xs text-gray-500">Append-only. Entries cannot be edited or deleted. Newest first.</p>
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-gray-600">
-            <tr><th className="px-4 py-2">Timestamp</th><th className="px-4 py-2">Role</th><th className="px-4 py-2">Action</th><th className="px-4 py-2">Target</th><th className="px-4 py-2">Detail</th></tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-400">No audit entries yet.</td></tr>
-            ) : rows.map((a) => (
-              <tr key={a.id} className="border-t border-gray-100">
-                <td className="px-4 py-2 text-gray-500">{new Date(a.ts).toLocaleString()}</td>
-                <td className="px-4 py-2">{a.role}</td>
-                <td className="px-4 py-2 font-medium">{a.action}</td>
-                <td className="px-4 py-2">{a.target}</td>
-                <td className="px-4 py-2 text-gray-600">{a.detail}</td>
-              </tr>
+
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor="audit-filter">Filter by action</Label>
+          <Select value={filter} onValueChange={setFilter}>
+            <SelectTrigger id="audit-filter" className="w-56">
+              <SelectValue placeholder="all" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">all</SelectItem>
+              {actions.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {rows.length === 0 ? (
+        <EmptyState
+          art="paper"
+          title="No audit entries yet"
+        >
+          {filter === 'all'
+            ? 'Every consequential action lands here, newest first — nothing recorded so far.'
+            : `Nothing recorded for “${filter}” yet — try a different action filter.`}
+        </EmptyState>
+      ) : (
+      <div className="overflow-x-auto rounded-[14px] border border-line bg-white shadow-registry">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.08em]">Timestamp</TableHead>
+              <TableHead className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.08em]">Role</TableHead>
+              <TableHead className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.08em]">Action</TableHead>
+              <TableHead className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.08em]">Target</TableHead>
+              <TableHead className="px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.08em]">Detail</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((a) => (
+              <TableRow key={a.id}>
+                <TableCell className="whitespace-nowrap px-5 py-4 font-mono text-[13px] text-muted-foreground tnum">{new Date(a.ts).toLocaleString()}</TableCell>
+                <TableCell className="px-5 py-4 text-ink2">{a.role}</TableCell>
+                <TableCell className="px-5 py-4 font-medium">{a.action}</TableCell>
+                <TableCell className="px-5 py-4 font-mono text-[13px] tnum">{a.target}</TableCell>
+                <TableCell className="px-5 py-4 text-ink2">{a.detail}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
+      )}
     </div>
   );
 }
