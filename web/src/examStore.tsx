@@ -1,5 +1,6 @@
 // Exam store — localStorage-persisted (no backend). Additive to main app.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { examPhase } from './examTypes';
 import type { Exam, ExamQuestion, ExamSubmission, TheorySuggestion } from './examTypes';
 import { ensureTheoryScoring, suggestTheoryMark } from './examScoring';
 import { loadJSON, saveJSON } from './storage';
@@ -45,6 +46,7 @@ export interface ExamStore {
   findByCourseCode: (code: string) => Exam | undefined;
   submitExam: (examId: string, answers: Record<string, string | number>) => Promise<ExamSubmission | null>;
   deleteSubmission: (submissionId: string) => void;
+  clearTheoryMark: (submissionId: string, questionId: string) => void;
   markTheory: (submissionId: string, questionId: string, mark: number) => void;
 }
 
@@ -85,17 +87,50 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateQuestion = useCallback((examId: string, questionId: string, patch: Partial<ExamQuestion>) => {
+    const exam = exams.find((x) => x.id === examId);
+    const target = exam?.questions.find((q) => q.id === questionId);
+    if (!exam || !target) return;
+    // Marks/model/text changes invalidate the old rubric + suggestions — re-derive and re-score.
+    const rescoring = target.type === 'theory' && ['text', 'modelAnswer', 'marks'].some((k) => k in patch);
+    const nextQ: ExamQuestion = rescoring
+      ? ensureTheoryScoring({ ...target, ...patch, rubric: undefined, keywords: undefined })
+      : { ...target, ...patch };
     setExams((xs) => xs.map((x) =>
-      x.id === examId ? { ...x, questions: x.questions.map((q) => (q.id === questionId ? { ...q, ...patch } : q)) } : x));
-  }, []);
+      x.id === examId ? { ...x, questions: x.questions.map((q) => (q.id === questionId ? nextQ : q)) } : x));
+    if (rescoring) {
+      void (async () => {
+        const subs = submissions.filter((s) => s.examId === examId && typeof s.answers[questionId] === 'string');
+        for (const sub of subs) {
+          const r = await suggestTheoryMark(examId, sub.id, nextQ, sub.answers[questionId] as string, submissions.filter((s) => s.examId === examId));
+          setSubmissions((prev) => prev.map((x) => {
+            if (x.id !== sub.id) return x;
+            const suggestions = { ...(x.suggestions ?? {}) };
+            if (r) suggestions[questionId] = r; else delete suggestions[questionId];
+            return { ...x, suggestions };
+          }));
+        }
+      })();
+    }
+  }, [exams, submissions]);
 
   const deleteQuestion = useCallback((examId: string, questionId: string) => {
     setExams((xs) => xs.map((x) => (x.id === examId ? { ...x, questions: x.questions.filter((q) => q.id !== questionId) } : x)));
+    setSubmissions((ss) => ss.map((s) => {
+      const suggestions = { ...(s.suggestions ?? {}) }; delete suggestions[questionId];
+      const theoryMarks = { ...s.theoryMarks }; delete theoryMarks[questionId];
+      return { ...s, suggestions, theoryMarks };
+    }));
   }, []);
 
   const findByCourseCode = useCallback((code: string) => {
     const c = code.trim().toLowerCase();
-    return exams.find((x) => (x.courseCode ?? '').trim().toLowerCase() === c);
+    const matches = exams.filter((x) => (x.courseCode ?? '').trim().toLowerCase() === c);
+    if (matches.length === 0) return undefined;
+    // Same code reused across days: never return a dead exam while a live one
+    // exists. Prefer open/upcoming (newest first), fall back to the newest.
+    const byNewest = [...matches].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+    const now = new Date();
+    return byNewest.find((e) => examPhase(e, now) !== 'closed') ?? byNewest[0];
   }, [exams]);
 
   const submitExam = useCallback(async (examId: string, answers: Record<string, string | number>): Promise<ExamSubmission | null> => {
@@ -159,13 +194,22 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
     setSubmissions((ss) => ss.map((s) => (s.id === submissionId ? { ...s, theoryMarks: { ...s.theoryMarks, [questionId]: mark } } : s)));
   }, []);
 
+  const clearTheoryMark = useCallback((submissionId: string, questionId: string) => {
+    setSubmissions((ss) => ss.map((s) => {
+      if (s.id !== submissionId) return s;
+      const theoryMarks = { ...s.theoryMarks };
+      delete theoryMarks[questionId];
+      return { ...s, theoryMarks };
+    }));
+  }, []);
+
   const deleteSubmission = useCallback((submissionId: string) => {
     setSubmissions((ss) => ss.filter((s) => s.id !== submissionId));
   }, []);
 
   const value: ExamStore = {
     exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased,
-    addQuestion, updateQuestion, deleteQuestion, findByCourseCode, submitExam, deleteSubmission, markTheory,
+    addQuestion, updateQuestion, deleteQuestion, findByCourseCode, submitExam, deleteSubmission, clearTheoryMark, markTheory,
   };
   return <ExamContext.Provider value={value}>{children}</ExamContext.Provider>;
 }

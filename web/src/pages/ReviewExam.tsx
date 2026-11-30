@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useExams } from '../examStore';
 import type { ExamQuestion } from '../examTypes';
+import { loadReviewStash, removeKey, REVIEW_STASH_KEY, saveJSON } from '../storage';
 import HIcon from '../components/HIcon';
 import { ArrowLeft01Icon, Delete01Icon, MinusIcon, PlusIcon, Tick01Icon } from '@hugeicons/core-free-icons';
 import { Button } from '@/components/ui/button';
@@ -22,12 +23,32 @@ export default function ReviewExam() {
   const navigate = useNavigate();
   const location = useLocation();
   const { addExam } = useExams();
-  const state = (location.state ?? {}) as Partial<ReviewState>;
+
+  // Restore after Back/refresh: navigation state wins, otherwise fall back to
+  // the auto-saved stash (same tab, younger than a day). Nothing parsed or
+  // edited is lost.
+  const navState = (location.state ?? {}) as Partial<ReviewState> & { fileName?: string };
+  const [initial] = useState(() => {
+    if (navState.questions?.length || navState.draft) return navState;
+    const stashed = loadReviewStash();
+    if (!stashed) return navState;
+    return {
+      questions: (stashed.questions ?? []) as ExamQuestion[],
+      draft: stashed.draft as ExamDraft | undefined,
+      fileName: stashed.fileName,
+    } as Partial<ReviewState> & { fileName?: string };
+  });
+  const state = initial;
 
   const [draft, setDraft] = useState<ExamDraft>(state.draft ?? { title: '', courseCode: '', startAt: '', endAt: '', durationMin: 30 });
   const [questions, setQuestions] = useState<ExamQuestion[]>(state.questions ?? []);
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
+
+  // Keep the stash fresh: every edit survives Back and refresh (expires after a day).
+  useEffect(() => {
+    saveJSON(REVIEW_STASH_KEY, { savedAt: Date.now(), draft, questions, fileName: (state as { fileName?: string }).fileName });
+  }, [draft, questions]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function removeQ(id: string) { setQuestions((q) => q.filter((x) => x.id !== id)); }
   function addQuestion(q: ExamQuestion) {
@@ -52,6 +73,7 @@ export default function ReviewExam() {
   function save(published: boolean) {
     const err = validate();
     if (err) { setError(err); return; }
+    removeKey(REVIEW_STASH_KEY);
     addExam({
       courseCode: draft.courseCode.trim().toUpperCase(), title: draft.title.trim(),
       durationMin: draft.durationMin, startAt: new Date(draft.startAt).toISOString(), endAt: new Date(draft.endAt).toISOString(),

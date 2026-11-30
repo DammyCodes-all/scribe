@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { extractQuestionsFromFile } from '../extractText';
 import type { ExamQuestion } from '../examTypes';
-import { loadJSON, removeKey, REVIEW_STASH_KEY, saveJSON } from '../storage';
+import { loadReviewStash, removeKey, REVIEW_STASH_KEY, saveJSON, timeAgo, type ReviewStash } from '../storage';
 import HIcon from '../components/HIcon';
 import { ArrowLeft01Icon, ArrowRight01Icon, FilePlusIcon, MinusIcon, PlusIcon, Tick01Icon } from '@hugeicons/core-free-icons';
 import { cn } from '@/lib/utils';
@@ -30,8 +30,10 @@ export default function CreateExam() {
   const navigate = useNavigate();
 
   // Restore after Back from review: timetable + file name + parsed questions
-  // come back intact. Saved/published exams clear the stash (see ReviewExam).
-  const [stashed] = useState(() => loadJSON<{ draft?: ExamDraft; questions?: { id: string }[]; fileName?: string }>(REVIEW_STASH_KEY, {}));
+  // come back intact (unless the stash is older than a day — then start clean).
+  // Saved/published exams clear the stash (see ReviewExam).
+  const [stashed] = useState<Partial<ReviewStash>>(() => loadReviewStash() ?? {});
+  const stashQuestions = (stashed.questions ?? []) as ExamQuestion[];
   const [title, setTitle] = useState(stashed.draft?.title ?? '');
   const [courseCode, setCourseCode] = useState(stashed.draft?.courseCode ?? '');
   const [startAt, setStartAt] = useState(stashed.draft?.startAt ?? toLocalInput(new Date(Date.now() + 60 * 60 * 1000)));
@@ -44,16 +46,18 @@ export default function CreateExam() {
   const [fileName, setFileName] = useState(stashed.fileName ?? '');
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [hasStash, setHasStash] = useState(() => Boolean(stashed.questions?.length));
+  const [hasStash, setHasStash] = useState(() => stashQuestions.length > 0);
 
   // Keep the timetable in the stash too: a reload on this page restores
   // everything typed so far (questions + file name are preserved as-is).
+  // Stashes expire after a day so yesterday's draft never haunts a new form.
   useEffect(() => {
-    const prev = loadJSON<{ draft?: ExamDraft; questions?: ExamQuestion[]; fileName?: string }>(REVIEW_STASH_KEY, {});
+    const prev = loadReviewStash();
     saveJSON(REVIEW_STASH_KEY, {
+      savedAt: Date.now(),
       draft: { title, courseCode, startAt, endAt, durationMin },
-      questions: prev.questions ?? [],
-      fileName: prev.fileName ?? (fileName || undefined),
+      questions: prev?.questions ?? [],
+      fileName: prev?.fileName ?? (fileName || undefined),
     });
   }, [title, courseCode, startAt, endAt, durationMin]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -68,12 +72,12 @@ export default function CreateExam() {
   }
 
   function continueReviewing() {
-    const full = loadJSON<{ draft?: ExamDraft; questions?: ExamQuestion[]; fileName?: string }>(REVIEW_STASH_KEY, {});
+    const full = loadReviewStash();
     navigate('/lecturer/exams/new/review', {
       state: {
-        questions: full.questions ?? [],
+        questions: (full?.questions ?? []) as ExamQuestion[],
         draft: { title, courseCode, startAt, endAt, durationMin },
-        fileName: full.fileName,
+        fileName: full?.fileName,
       },
     });
   }
@@ -90,7 +94,7 @@ export default function CreateExam() {
         return;
       }
       const draft: ExamDraft = { title, courseCode, startAt, endAt, durationMin };
-      saveJSON(REVIEW_STASH_KEY, { draft, questions: parsed, fileName: file.name });
+      saveJSON(REVIEW_STASH_KEY, { savedAt: Date.now(), draft, questions: parsed, fileName: file.name });
       // separate page to review + edit
       navigate('/lecturer/exams/new/review', { state: { questions: parsed, draft, fileName: file.name } });
     } catch (e) {
@@ -118,8 +122,8 @@ export default function CreateExam() {
       {hasStash ? (
         <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
           <p className="text-sm text-ink2">
-            <span className="tnum font-mono font-semibold text-ink">{stashed.questions!.length} questions</span>
-            {stashed.fileName ? <> from <span className="font-mono text-[13px]">{stashed.fileName}</span></> : null} waiting — pick up where you left off.
+            <span className="tnum font-mono font-semibold text-ink">{stashQuestions.length} questions</span>
+            {stashed.fileName ? <> from <span className="font-mono text-[13px]">{stashed.fileName}</span></> : null} waiting — pick up where you left off{stashed.savedAt ? ` · saved ${timeAgo(stashed.savedAt)}` : ''}.
           </p>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={startFresh}>Start fresh</Button>

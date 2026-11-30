@@ -17,7 +17,7 @@ import EmptyState from '../components/EmptyState';
 // Logic unchanged — every store call, validation rule, and flow step identical.
 // Restyled to the Senate Registry system.
 export default function LecturerExams() {
-  const { exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased, deleteSubmission, markTheory } = useExams();
+  const { exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased, deleteSubmission, clearTheoryMark, markTheory } = useExams();
   const navigate = useNavigate();
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -148,28 +148,33 @@ export default function LecturerExams() {
                       </span>
                     </div>
                     <div className="tnum mt-1 text-xs text-muted-foreground">Objective {s.objectiveScore}/{s.objectiveTotal} (hidden from student until released)</div>
-                    {/* theory answers with SBERT advisory marks — lecturer reviews, never auto-final */}
-                    <div className="mt-2 space-y-1.5">
-                      {(exam?.questions ?? []).filter((q) => q.type === 'theory').map((q) => {
+                    {/* theory answers: candidate vs model, then the advisory suggestion */}
+                    <div className="mt-3 divide-y divide-line border-t border-line">
+                      {(exam?.questions ?? []).filter((q) => q.type === 'theory').map((q, ti) => {
                         const sug = s.suggestions?.[q.id];
                         const final = s.theoryMarks[q.id];
                         return (
-                          <div key={q.id} className="rounded-[10px] bg-paper p-2.5">
-                            <div className="text-xs text-muted-foreground">Theory · {q.text}</div>
-                            <div className="mt-1">
-                        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Candidate answer</div>
-                        <div className="whitespace-pre-wrap text-ink">{(s.answers[q.id] as string) || '(empty)'}</div>
-                      </div>
-                      {q.modelAnswer && (
-                        <div className="mt-2 rounded-[8px] border border-line bg-white p-2">
-                          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Model answer · from your upload</div>
-                          <div className="mt-0.5 whitespace-pre-wrap text-sm text-ink2">{q.modelAnswer}</div>
-                        </div>
-                      )}
+                          <div key={q.id} className="py-4 first:pt-3 last:pb-1">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <h4 className="text-[15px] font-semibold text-ink">Theory {ti + 1} · {q.text}</h4>
+                              <span className="tnum font-mono text-xs text-muted-foreground">/ {q.marks} marks</span>
+                            </div>
+                            <div className="mt-2 grid gap-3 md:grid-cols-2">
+                              <div>
+                                <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Candidate answer</div>
+                                <div className="mt-1 whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{(s.answers[q.id] as string) || '(empty)'}</div>
+                              </div>
+                              {q.modelAnswer && (
+                                <div className="rounded-[10px] bg-paper p-3">
+                                  <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Model answer · from your upload</div>
+                                  <div className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink2">{q.modelAnswer}</div>
+                                </div>
+                              )}
+                            </div>
                             {sug ? (
-                              <div className="mt-2 rounded-[8px] border border-line bg-white p-2">
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-                                  <span>Suggested <strong className="tnum font-mono">{sug.suggested}</strong> / {q.marks}</span>
+                              <div className="mt-3">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                                  <span>Suggested <strong className="tnum font-mono text-base">{sug.suggested}</strong> <span className="text-muted-foreground">/ {q.marks}</span></span>
                                   <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${sug.source === 'fallback' ? 'border-slate-300 bg-slate-100 text-ink' : 'border-emerald/30 bg-[#ECFDF3] text-[#074E37]'}`}>
                                     {sug.source === 'fallback' ? 'Offline scoring — check carefully' : sug.source === 'cache' ? 'SBERT suggestion (cached)' : 'SBERT suggestion'}
                                   </span>
@@ -179,12 +184,13 @@ export default function LecturerExams() {
                                 </div>
                                 <details className="mt-1.5 text-xs">
                                   <summary className="cursor-pointer font-medium text-ink2">Why this suggestion?</summary>
-                        <div className="tnum mt-1 font-mono text-muted-foreground">K={sug.K.toFixed(2)} S={sug.S.toFixed(2)} · similarity threshold θ = 0.6</div>
-                        {sug.flags.length > 0 && (
-                          <ul className="mt-1 list-disc pl-5 text-ink2">
-                            {sug.flags.map((f, i) => <li key={i}>{f}</li>)}
-                          </ul>
-                        )}
+                                  <div className="tnum mt-1 font-mono text-muted-foreground">K={sug.K.toFixed(2)} S={sug.S.toFixed(2)} · similarity threshold θ = 0.6</div>
+                                  <div className="tnum mt-1 font-mono text-muted-foreground">{q.marks} × (0.3 × {sug.K.toFixed(2)} + 0.7 × {sug.S.toFixed(2)}) = <strong className="text-ink">{sug.suggested}</strong></div>
+                                  {sug.flags.length > 0 && (
+                                    <ul className="mt-1 list-disc pl-5 text-ink2">
+                                      {sug.flags.map((f, i) => <li key={i}>{f}</li>)}
+                                    </ul>
+                                  )}
                                   <ul className="mt-1 space-y-1">
                                     {sug.points.map((p) => (
                                       <li key={p.rubricId} className="rounded border border-line bg-paper px-2 py-1">
@@ -199,13 +205,13 @@ export default function LecturerExams() {
                             ) : (
                               <p className="mt-2 text-xs text-muted-foreground">No machine suggestion (no model answer) — mark manually.</p>
                             )}
-                            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                              <Label htmlFor={`mark-${s.id}-${q.id}`} className="text-xs">
-                                Final mark (0–{q.marks}){final != null ? ` — recorded: ${final}` : ''}
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                              <Label htmlFor={`mark-${s.id}-${q.id}`} className="text-sm font-medium">
+                                Final mark{final != null ? <span className="tnum font-mono text-muted-foreground"> · recorded: {final} / {q.marks}</span> : <span className="tnum font-mono text-muted-foreground"> · 0–{q.marks}</span>}
                               </Label>
-                              <Input id={`mark-${s.id}-${q.id}`} type="number" min={0} max={q.marks} value={s.theoryMarks[q.id] ?? ''} onChange={(e) => markTheory(s.id, q.id, Number(e.target.value))} className="tnum w-24" />
+                              <Input id={`mark-${s.id}-${q.id}`} type="number" min={0} max={q.marks} value={s.theoryMarks[q.id] ?? ''} onChange={(e) => { const v = e.target.value; if (v === '') clearTheoryMark(s.id, q.id); else markTheory(s.id, q.id, Number(v)); }} className="tnum w-24" />
                               {sug && final == null && (
-                                <Button variant="outline" size="sm" onClick={() => markTheory(s.id, q.id, sug.suggested)}>Approve {sug.suggested}</Button>
+                                <Button variant="accent" size="sm" onClick={() => markTheory(s.id, q.id, sug.suggested)}>Approve {sug.suggested}</Button>
                               )}
                             </div>
                           </div>

@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import { useEffect } from 'react';
 import { ExamStoreProvider, useExams } from './examStore';
 import type { Exam } from './examTypes';
-
 const KEY = 'scribe.examSubmissions.v1';
 
 const EXAM: Exam = {
@@ -48,4 +47,40 @@ describe('submitExam idempotency', () => {
     expect(readStored().length).toBe(1);
     localStorage.removeItem(KEY);
   }, 60000);
+});
+
+function Finder({ onFound }: { onFound: (id: string | null) => void }) {
+  const { findByCourseCode } = useExams();
+  useEffect(() => {
+    onFound(findByCourseCode('DUP 101')?.id ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
+describe('findByCourseCode with reused codes', () => {
+  it('never returns an expired exam while a live one exists', async () => {
+    const old: Exam = {
+      ...EXAM, id: 'exam-old', courseCode: 'DUP 101',
+      startAt: new Date(Date.now() - 3 * 3600000).toISOString(),
+      endAt: new Date(Date.now() - 2 * 3600000).toISOString(), // closed yesterday-ish
+      createdAt: new Date(Date.now() - 2 * 3600000).toISOString(),
+    };
+    const fresh: Exam = {
+      ...EXAM, id: 'exam-new', courseCode: 'DUP 101',
+      startAt: new Date(Date.now() - 3600000).toISOString(),
+      endAt: new Date(Date.now() + 3600000).toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    localStorage.setItem('scribe.exams.v1', JSON.stringify([old, fresh]));
+    let found: string | null | undefined;
+    render(
+      <ExamStoreProvider>
+        <Finder onFound={(id) => { found = id; }} />
+      </ExamStoreProvider>
+    );
+    await waitFor(() => expect(found).toBeDefined(), { timeout: 10000 });
+    expect(found).toBe('exam-new');
+    localStorage.removeItem('scribe.exams.v1');
+  });
 });

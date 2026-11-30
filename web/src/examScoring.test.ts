@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ensureTheoryScoring } from './examScoring';
+import { ensureTheoryScoring, suggestTheoryMark } from './examScoring';
 import type { ExamQuestion } from './examTypes';
 
 const base: ExamQuestion = {
@@ -42,5 +42,26 @@ describe('ensureTheoryScoring', () => {
 
   it('uses theta 0.6 by default', () => {
     expect(ensureTheoryScoring(base).theta).toBe(0.6);
+  });
+
+  it('scores a perfect answer at the full allocated mark', async () => {
+    const q = ensureTheoryScoring({ ...base, id: 'q-full', marks: 24 });
+    const r = await suggestTheoryMark('e1', 's1', q, base.modelAnswer!, []);
+    expect(r?.suggested).toBe(24);
+  });
+
+  it('keeps any suggestion within the allocated 0–max scale', async () => {
+    const q = ensureTheoryScoring({ ...base, id: 'q-part', marks: 22 });
+    const r = await suggestTheoryMark('e1', 's2', q, 'Hardware stuff and some software things.', []);
+    expect(r).not.toBeNull();
+    expect(r!.suggested).toBeGreaterThanOrEqual(0);
+    expect(r!.suggested).toBeLessThanOrEqual(22);
+  });
+
+  it('suggests 0 with off-topic flags for an empty answer', async () => {
+    const q = ensureTheoryScoring({ ...base, id: 'q-empty', marks: 10 });
+    const r = await suggestTheoryMark('e1', 's3', q, '', []);
+    expect(r?.suggested).toBe(0);
+    expect(r!.flags.length).toBeGreaterThan(0);
   });
 });
