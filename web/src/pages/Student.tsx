@@ -267,7 +267,7 @@ export default function Student() {
   if (stage === 'submitted' && exam) {
     const receipt = submissions.find((s) => s.id === submittedId) ?? mySubmissions[0];
     const obj = receipt?.objectiveScore ?? 0;
-    const objTotal = receipt?.objectiveTotal ?? exam.questions.filter((x) => x.type === 'mcq').length;
+    const objTotal = receipt?.objectiveTotal ?? exam.questions.filter((x) => x.type === 'mcq').reduce((s, x) => s + (x.marks || 0), 0);
     const theoryQs = exam.questions.filter((x) => x.type === 'theory');
     return (
       <div className="mx-auto max-w-2xl space-y-5">

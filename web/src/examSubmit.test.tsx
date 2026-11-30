@@ -49,6 +49,41 @@ describe('submitExam idempotency', () => {
   }, 60000);
 });
 
+describe('submitExam honours per-question marks', () => {
+  const EXAM2: Exam = {
+    ...EXAM,
+    id: 'exam-marks',
+    questions: [
+      { id: 'm1', type: 'mcq', text: 'Q1?', marks: 2, options: ['A', 'B', 'C', 'D'], correctIndex: 1, section: 'A' },
+      { id: 't1', type: 'theory', text: 'Explain.', marks: 8, modelAnswer: 'X happens because of Y.', section: 'B' },
+    ],
+  };
+
+  function Submitter() {
+    const { submitExam } = useExams();
+    useEffect(() => {
+      void submitExam('exam-marks', { m1: 1, t1: 'X happens because of Y here.' });
+    }, [submitExam]);
+    return null;
+  }
+
+  it('awards a 2-mark objective at full value and totals by marks', async () => {
+    localStorage.setItem('scribe.exams.v1', JSON.stringify([EXAM2]));
+    localStorage.removeItem(KEY);
+    render(
+      <ExamStoreProvider>
+        <Submitter />
+      </ExamStoreProvider>
+    );
+    await waitFor(() => expect(readStored().length).toBeGreaterThanOrEqual(1), { timeout: 30000 });
+    const [s] = readStored() as Array<{ objectiveScore: number; objectiveTotal: number; theoryMarks: Record<string, number> }>;
+    expect(s.objectiveScore).toBe(2);
+    expect(s.objectiveTotal).toBe(2);
+    localStorage.removeItem(KEY);
+    localStorage.removeItem('scribe.exams.v1');
+  }, 60000);
+});
+
 function Finder({ onFound }: { onFound: (id: string | null) => void }) {
   const { findByCourseCode } = useExams();
   useEffect(() => {

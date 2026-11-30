@@ -147,8 +147,10 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
     if (dupe) return dupe;
 
     const mcqs = exam.questions.filter((q) => q.type === 'mcq');
+    const markOf = (q: ExamQuestion) => (typeof q.marks === 'number' && Number.isFinite(q.marks) ? q.marks : 1);
     let correct = 0;
-    for (const q of mcqs) if (answers[q.id] === q.correctIndex) correct += 1;
+    for (const q of mcqs) if (answers[q.id] === q.correctIndex) correct += markOf(q);
+    const objectiveTotal = mcqs.reduce((sum, q) => sum + markOf(q), 0);
 
     // Ensure every theory question carries scoring support (auto-derived once,
     // persisted to the exam so the lecturer sees the same rubric).
@@ -181,7 +183,7 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
 
     const submission: ExamSubmission = {
       id, examId, courseCode: exam.courseCode, answers,
-      objectiveScore: correct, objectiveTotal: mcqs.length,
+      objectiveScore: correct, objectiveTotal,
       submittedAt, theoryMarks: {}, suggestions,
     };
     // Re-check under the fresh id: a twin racing us wins, we defer to it.
