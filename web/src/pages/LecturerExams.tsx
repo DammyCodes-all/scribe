@@ -4,7 +4,8 @@ import { useExams, releaseBlockers } from '../examStore';
 import type { Exam } from '../examTypes';
 import { extractTextFromFile } from '../extractText';
 import HIcon from '../components/HIcon';
-import { ArrowLeft01Icon, Delete01Icon, EyeIcon, Tick01Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, Delete01Icon, EyeIcon, Refresh01Icon, Tick01Icon } from '@hugeicons/core-free-icons';
+import { useToast } from '../components/Toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -17,10 +18,23 @@ import EmptyState from '../components/EmptyState';
 // Logic unchanged — every store call, validation rule, and flow step identical.
 // Restyled to the Senate Registry system.
 export default function LecturerExams() {
-  const { exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased, deleteSubmission, clearTheoryMark, markTheory } = useExams();
+  const { exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased, deleteSubmission, clearTheoryMark, markTheory, rescoreSubmission } = useExams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [editing, setEditing] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [rescoringId, setRescoringId] = useState<string | null>(null);
+
+  async function onRescore(submissionId: string) {
+    if (rescoringId) return;
+    setRescoringId(submissionId);
+    try {
+      const live = await rescoreSubmission(submissionId);
+      toast(live ? 'Re-scored with the live SBERT service.' : 'Scoring service unreachable — kept existing marks.', live ? 'success' : 'error');
+    } finally {
+      setRescoringId(null);
+    }
+  }
 
   // new exam form
   const [courseCode, setCourseCode] = useState('');
@@ -47,15 +61,6 @@ export default function LecturerExams() {
           <h1 className="registry-title text-[32px]">Exams</h1>
           <Button variant="outline" onClick={() => navigate('/lecturer')}><span aria-hidden><HIcon icon={ArrowLeft01Icon} size={16} /></span> Back</Button>
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="tnum font-mono">{exams.length} exam{exams.length === 1 ? '' : 's'}</Badge>
-        </div>
-        <p className="mt-1 text-[15px] text-ink2">
-          {exams.length === 0
-            ? 'No exams yet — create the first one above.'
-            : `${exams.length} exam${exams.length === 1 ? '' : 's'} · ${submissions.length} submission${submissions.length === 1 ? '' : 's'}.`}
-          {' '}Draft, preview, and open exams — students see answers only after you release.
-        </p>
         <div className="registry-rule" />
       </div>
 
@@ -142,6 +147,9 @@ export default function LecturerExams() {
                       <span className="text-muted-foreground">{exam?.courseCode ?? s.courseCode} · {new Date(s.submittedAt).toLocaleString()}</span>
                       <span className="flex items-center gap-2">
                         <Badge variant={released ? 'default' : 'outline'}>{released ? 'Released' : 'Pending release'}</Badge>
+                        <Button variant="outline" size="sm" disabled={rescoringId === s.id} onClick={() => void onRescore(s.id)} title="Re-run advisory scoring against the live service">
+                          <span aria-hidden><HIcon icon={Refresh01Icon} size={14} /></span> {rescoringId === s.id ? 'Scoring…' : 'Re-score'}
+                        </Button>
                         <Button variant="ghost" size="sm" aria-label={`Delete submission ${s.id}`} title="Delete submission" onClick={() => { if (confirm(`Delete submission ${s.id}? This cannot be undone.`)) deleteSubmission(s.id); }}>
                           <span aria-hidden><HIcon icon={Delete01Icon} size={14} /></span>
                         </Button>

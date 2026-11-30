@@ -46,6 +46,7 @@ export interface ExamStore {
   findByCourseCode: (code: string) => Exam | undefined;
   submitExam: (examId: string, answers: Record<string, string | number>) => Promise<ExamSubmission | null>;
   deleteSubmission: (submissionId: string) => void;
+  rescoreSubmission: (submissionId: string) => Promise<boolean>;
   clearTheoryMark: (submissionId: string, questionId: string) => void;
   markTheory: (submissionId: string, questionId: string, mark: number) => void;
 }
@@ -207,9 +208,41 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
     setSubmissions((ss) => ss.filter((s) => s.id !== submissionId));
   }, []);
 
+  /**
+   * Re-run advisory scoring for one submission against the live service
+   * (cache first, then service, then offline fallback). Used to upgrade
+   * suggestions that were computed while the service was asleep.
+   * Never touches final marks — those stay the lecturer's.
+   */
+  const rescoreSubmission = useCallback(async (submissionId: string): Promise<boolean> => {
+    const st = { exams, submissions };
+    const sub = st.submissions.find((s) => s.id === submissionId);
+    const exam = st.exams.find((x) => x.id === sub?.examId);
+    if (!sub || !exam) return false;
+    const ensured = exam.questions.map(ensureTheoryScoring);
+    if (JSON.stringify(ensured) !== JSON.stringify(exam.questions)) {
+      setExams((xs) => xs.map((x) => (x.id === exam.id ? { ...x, questions: ensured } : x)));
+    }
+    let usedService = false;
+    const results = await Promise.all(
+      ensured.filter((q) => q.type === 'theory').map(async (q) => ({
+        qid: q.id,
+        r: await suggestTheoryMark(exam.id, sub.id, q, typeof sub.answers[q.id] === 'string' ? (sub.answers[q.id] as string) : '', st.submissions.filter((s) => s.examId === exam.id && s.id !== sub.id)),
+      }))
+    );
+    const suggestions: Record<string, TheorySuggestion> = {};
+    for (const { qid, r } of results) {
+      if (!r) continue;
+      if (r.source !== 'fallback') usedService = true;
+      suggestions[qid] = r;
+    }
+    setSubmissions((prev) => prev.map((x) => (x.id === sub.id ? { ...x, suggestions } : x)));
+    return usedService;
+  }, [exams, submissions]);
+
   const value: ExamStore = {
     exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased,
-    addQuestion, updateQuestion, deleteQuestion, findByCourseCode, submitExam, deleteSubmission, clearTheoryMark, markTheory,
+    addQuestion, updateQuestion, deleteQuestion, findByCourseCode, submitExam, deleteSubmission, clearTheoryMark, markTheory, rescoreSubmission,
   };
   return <ExamContext.Provider value={value}>{children}</ExamContext.Provider>;
 }
