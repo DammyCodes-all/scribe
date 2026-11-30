@@ -161,12 +161,11 @@ export default function LecturerExams() {
                             </div>
                             <div className="mt-2 grid gap-3 md:grid-cols-2">
                               <div>
-                                <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Candidate answer</div>
                                 <div className="mt-1 whitespace-pre-wrap text-[15px] leading-relaxed text-ink">{(s.answers[q.id] as string) || '(empty)'}</div>
                               </div>
                               {q.modelAnswer && (
                                 <div className="rounded-[10px] bg-paper p-3">
-                                  <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Model answer · from your upload</div>
+                                  <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Model answer</div>
                                   <div className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink2">{q.modelAnswer}</div>
                                 </div>
                               )}
@@ -205,15 +204,15 @@ export default function LecturerExams() {
                             ) : (
                               <p className="mt-2 text-xs text-muted-foreground">No machine suggestion (no model answer) — mark manually.</p>
                             )}
-                            <div className="mt-2 flex flex-wrap items-center gap-2">
-                              <Label htmlFor={`mark-${s.id}-${q.id}`} className="text-sm font-medium">
-                                Final mark{final != null ? <span className="tnum font-mono text-muted-foreground"> · recorded: {final} / {q.marks}</span> : <span className="tnum font-mono text-muted-foreground"> · 0–{q.marks}</span>}
-                              </Label>
-                              <Input id={`mark-${s.id}-${q.id}`} type="number" min={0} max={q.marks} value={s.theoryMarks[q.id] ?? ''} onChange={(e) => { const v = e.target.value; if (v === '') clearTheoryMark(s.id, q.id); else markTheory(s.id, q.id, Number(v)); }} className="tnum w-24" />
-                              {sug && final == null && (
-                                <Button variant="accent" size="sm" onClick={() => markTheory(s.id, q.id, sug.suggested)}>Approve {sug.suggested}</Button>
-                              )}
-                            </div>
+                            {/* Decision: read-only once recorded; input + single accent CTA otherwise */}
+                            <TheoryFinalMark
+                              inputId={`mark-${s.id}-${q.id}`}
+                              max={q.marks}
+                              finalValue={final ?? null}
+                              suggested={sug && final == null ? sug.suggested : null}
+                              onApprove={() => { if (sug) markTheory(s.id, q.id, sug.suggested); }}
+                              onSet={(v) => { if (v === null) clearTheoryMark(s.id, q.id); else markTheory(s.id, q.id, v); }}
+                            />
                           </div>
                         );
                       })}
@@ -348,5 +347,46 @@ function PreviewModal({ exam, onClose }: { exam: Exam; onClose: () => void }) {
         ))}
       </div>
     </Modal>
+  );
+}
+
+function TheoryFinalMark({ inputId, max, finalValue, suggested, onApprove, onSet }: {
+  inputId: string;
+  max: number;
+  finalValue: number | null;
+  suggested: number | null;
+  onApprove: () => void;
+  onSet: (v: number | null) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  if (finalValue != null && !editing) {
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span>Final mark <strong className="tnum font-mono">{finalValue} / {max}</strong></span>
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-ink2">
+          <span aria-hidden><HIcon icon={Tick01Icon} size={14} /></span> recorded
+        </span>
+        <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>Change</Button>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Label htmlFor={inputId} className="text-sm text-ink2">Final mark</Label>
+      <Input
+        id={inputId}
+        type="number"
+        min={0}
+        max={max}
+        value={finalValue ?? ''}
+        onChange={(e) => { const v = e.target.value; if (v === '') { onSet(null); } else { onSet(Number(v)); } }}
+        onBlur={() => setEditing(false)}
+        autoFocus={editing}
+        className="tnum w-24"
+      />
+      {suggested != null && (
+        <Button variant="accent" size="sm" onClick={() => { onApprove(); setEditing(false); }}>Approve {suggested}</Button>
+      )}
+    </div>
   );
 }
