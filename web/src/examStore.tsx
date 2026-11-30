@@ -140,6 +140,7 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
   const submitExam = useCallback(async (examId: string, answers: Record<string, string | number>): Promise<ExamSubmission | null> => {
     const exam = exams.find((x) => x.id === examId);
     if (!exam) return null;
+    if (exam.released) return null; // released exams are results-only — no late submits
     // Idempotent: same exam + identical answers never creates a second script
     // (kills double-click / timer-plus-manual races).
     const fingerprint = JSON.stringify(answers);

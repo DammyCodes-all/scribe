@@ -58,6 +58,8 @@ export default function Student() {
 
   function start() {
     if (!exam) return;
+    // released exams are results-only — no new sittings
+    if (exam.released) return;
     // block starting after end time
     if (!isOngoing(exam, new Date())) { return; }
     // already submitted and not yet released → show the receipt, not a retake
@@ -85,6 +87,7 @@ export default function Student() {
 
   async function doSubmit() {
     if (!exam || (stage !== 'exam' && stage !== 'check')) return;
+    if (exam.released) return; // results are out — no late submits
     if (submittingRef.current) return; // no double submission
     submittingRef.current = true;
     setSubmitting(true);
@@ -166,7 +169,11 @@ export default function Student() {
             <li>Theory answers are saved for the lecturer to review and mark.</li>
             <li><strong>You can&apos;t see answers or results until the lecturer releases them.</strong></li>
           </ul>
-          <Button variant="accent" size="lg" onClick={start} className="mt-4 w-full sm:w-auto"><span aria-hidden="true"><HIcon icon={PlayIcon} size={16} /></span>Start Exam</Button>
+          {released ? (
+            <p className="mt-4 border-l-2 border-emerald bg-white py-2 pl-3 text-sm text-ink2">Results are out for this exam — see them below. No new submissions.</p>
+          ) : (
+            <Button variant="accent" size="lg" onClick={start} className="mt-4 w-full sm:w-auto"><span aria-hidden="true"><HIcon icon={PlayIcon} size={16} /></span>Start Exam</Button>
+          )}
         </div>
         {released && <ReleasedResults exam={exam} submissions={mySubmissions} />}
       </div>
@@ -448,17 +455,23 @@ function ReleasedResults({ exam, submissions }: { exam: Exam; submissions: Retur
     <div className="card card-pad space-y-3">
       <h2 className="font-display text-lg font-semibold">Results released</h2>
       <p className="text-sm text-ink2">The lecturer has released results for <strong>{exam.title}</strong>.</p>
-      {submissions.length === 0 ? <EmptyState art="results" title="No submission to show." /> : submissions.slice(0, 1).map((s) => (
-        <div key={s.id} className="rounded-[10px] border border-line p-3 text-sm">
-          <div>Objective: <strong className="tnum font-mono">{s.objectiveScore} / {s.objectiveTotal}</strong></div>
-          {exam.questions.filter((qt) => qt.type === 'theory').map((tq) => (
-            <div key={tq.id} className="mt-2 border-t border-line pt-2">
-              Theory “{tq.text}”: mark <strong className="tnum font-mono">{s.theoryMarks[tq.id] ?? '—'} / {tq.marks}</strong>
-              <div className="mt-0.5 text-xs text-muted-foreground">your answer: {(s.answers[tq.id] as string) || '(empty)'}</div>
-            </div>
-          ))}
-        </div>
-      ))}
+      {submissions.length === 0 ? <EmptyState art="results" title="No submission to show." /> : submissions.slice(0, 1).map((s) => {
+        const theoryQs = exam.questions.filter((qt) => qt.type === 'theory');
+        const theoryTotal = theoryQs.reduce((sum, t) => sum + (s.theoryMarks[t.id] ?? 0), 0);
+        const maxTotal = s.objectiveTotal + theoryQs.reduce((sum, t) => sum + t.marks, 0);
+        return (
+          <div key={s.id} className="rounded-[10px] border border-line p-3 text-sm">
+            <div className="tnum font-mono text-xs text-muted-foreground">Total <strong className="text-base text-ink">{s.objectiveScore + theoryTotal} / {maxTotal}</strong></div>
+            <div className="mt-1">Objective: <strong className="tnum font-mono">{s.objectiveScore} / {s.objectiveTotal}</strong></div>
+            {theoryQs.map((tq) => (
+              <div key={tq.id} className="mt-2 border-t border-line pt-2">
+                Theory “{tq.text}”: mark <strong className="tnum font-mono">{s.theoryMarks[tq.id] ?? '—'} / {tq.marks}</strong>
+                <div className="mt-0.5 text-xs text-muted-foreground">your answer: {(s.answers[tq.id] as string) || '(empty)'}</div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

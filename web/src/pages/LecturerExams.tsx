@@ -122,7 +122,7 @@ export default function LecturerExams() {
                       <span className="text-muted-foreground">{exam?.courseCode ?? s.courseCode} · {new Date(s.submittedAt).toLocaleString()}</span>
                       <span className="flex items-center gap-2">
                         <Badge variant={released ? 'default' : 'outline'}>{released ? 'Released' : 'Pending release'}</Badge>
-                        <Button variant="outline" size="sm" disabled={rescoringId === s.id} onClick={() => void onRescore(s.id)} title="Re-run advisory scoring against the live service">
+                        <Button variant="outline" size="sm" disabled={rescoringId === s.id || released} onClick={() => void onRescore(s.id)} title={released ? 'Results are released — hide results to re-score' : 'Re-run advisory scoring against the live service'}>
                           <span aria-hidden><HIcon icon={Refresh01Icon} size={14} /></span> {rescoringId === s.id ? 'Scoring…' : 'Re-score'}
                         </Button>
                         <Button variant="ghost" size="sm" aria-label={`Delete submission ${s.id}`} title="Delete submission" onClick={() => { if (confirm(`Delete submission ${s.id}? This cannot be undone.`)) deleteSubmission(s.id); }}>
@@ -187,12 +187,13 @@ export default function LecturerExams() {
                             ) : (
                               <p className="mt-2 text-xs text-muted-foreground">No machine suggestion (no model answer) — mark manually.</p>
                             )}
-                            {/* Decision: read-only once recorded; input + single accent CTA otherwise */}
+                            {/* Decision: read-only once recorded; input + single accent CTA otherwise. Locked after release. */}
                             <TheoryFinalMark
                               inputId={`mark-${s.id}-${q.id}`}
                               max={q.marks}
                               finalValue={final ?? null}
                               suggested={sug && final == null ? sug.suggested : null}
+                              locked={released}
                               onApprove={() => { if (sug) markTheory(s.id, q.id, sug.suggested); }}
                               onSet={(v) => { if (v === null) clearTheoryMark(s.id, q.id); else markTheory(s.id, q.id, v); }}
                             />
@@ -224,11 +225,12 @@ export default function LecturerExams() {
   );
 }
 
-function TheoryFinalMark({ inputId, max, finalValue, suggested, onApprove, onSet }: {
+function TheoryFinalMark({ inputId, max, finalValue, suggested, locked, onApprove, onSet }: {
   inputId: string;
   max: number;
   finalValue: number | null;
   suggested: number | null;
+  locked?: boolean;
   onApprove: () => void;
   onSet: (v: number | null) => void;
 }) {
@@ -238,9 +240,17 @@ function TheoryFinalMark({ inputId, max, finalValue, suggested, onApprove, onSet
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span>Final mark <strong className="tnum font-mono">{finalValue} / {max}</strong></span>
         <span className="inline-flex items-center gap-1 text-xs font-medium text-ink2">
-          <span aria-hidden><HIcon icon={Tick01Icon} size={14} /></span> recorded
+          <span aria-hidden><HIcon icon={Tick01Icon} size={14} /></span> recorded{locked ? ' · locked (released)' : ''}
         </span>
-        <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>Change</Button>
+        {!locked && <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>Change</Button>}
+      </div>
+    );
+  }
+  if (locked) {
+    return (
+      <div className="flex flex-wrap items-center gap-2 text-sm text-ink2">
+        <span>Final mark <strong className="tnum font-mono">{finalValue ?? '—'} / {max}</strong></span>
+        <span className="text-xs">Locked — hide results to edit.</span>
       </div>
     );
   }
