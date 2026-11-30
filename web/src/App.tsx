@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './store';
 import { ExamStoreProvider } from './examStore';
 import LecturerExams from './pages/LecturerExams';
+import LecturerExamDetail from './pages/LecturerExamDetail';
 import Student from './pages/Student';
 import CreateExam from './pages/CreateExam';
 import ReviewExam from './pages/ReviewExam';
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/pipeline" element={<Pipeline />} />
               <Route path="/lecturer" element={<LecturerDashboard />} />
               <Route path="/lecturer/exams" element={<LecturerExams />} />
+              <Route path="/lecturer/exams/:examId" element={<LecturerExamDetail />} />
               <Route path="/lecturer/exams/new" element={<CreateExam />} />
               <Route path="/lecturer/exams/new/review" element={<ReviewExam />} />
               <Route path="/student" element={<Student />} />

@@ -1,28 +1,22 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useExams, releaseBlockers } from '../examStore';
-import type { Exam } from '../examTypes';
-import { extractTextFromFile } from '../extractText';
+import { useExams } from '../examStore';
 import HIcon from '../components/HIcon';
-import { ArrowLeft01Icon, Delete01Icon, EyeIcon, Refresh01Icon, Tick01Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, Delete01Icon, Refresh01Icon, Tick01Icon } from '@hugeicons/core-free-icons';
 import { useToast } from '../components/Toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import Modal from '../components/Modal';
 import EmptyState from '../components/EmptyState';
 
 // Logic unchanged — every store call, validation rule, and flow step identical.
 // Restyled to the Senate Registry system.
 export default function LecturerExams() {
-  const { exams, submissions, addExam, updateExam, deleteExam, setActive, setReleased, deleteSubmission, clearTheoryMark, markTheory, rescoreSubmission } = useExams();
+  const { exams, submissions, addExam, deleteSubmission, clearTheoryMark, markTheory, rescoreSubmission } = useExams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [editing, setEditing] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
   const [rescoringId, setRescoringId] = useState<string | null>(null);
 
   async function onRescore(submissionId: string) {
@@ -46,11 +40,9 @@ export default function LecturerExams() {
     if (!courseCode.trim() || !title.trim()) return;
     const exam = addExam({ courseCode: courseCode.trim().toUpperCase(), title: title.trim(), durationMin, questions: [], active: false, released: false });
     setCourseCode(''); setTitle(''); setDurationMin(30);
-    setEditing(exam.id);
+    navigate(`/lecturer/exams/${exam.id}`);
   }
 
-  const editingExam = exams.find((x) => x.id === editing) ?? null;
-  const previewExam = exams.find((x) => x.id === preview) ?? null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -93,35 +85,18 @@ export default function LecturerExams() {
         </EmptyState>
       ) : exams.map((exam) => {
         const examSubs = submissions.filter((s) => s.examId === exam.id);
-        const blockers = exam.released ? [] : releaseBlockers(exam, examSubs);
         return (
         <Card key={exam.id}>
-          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
-            <div>
-              <CardTitle className="text-lg">{exam.title} <span className="font-mono text-sm font-medium text-muted-foreground">{exam.courseCode}</span></CardTitle>
-              <div className="tnum mt-1 text-xs text-muted-foreground">{exam.durationMin} min · {exam.questions.length} question{exam.questions.length === 1 ? '' : 's'}</div>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-lg font-semibold text-ink">{exam.title}</span>
+                <Badge variant={exam.active ? 'default' : 'secondary'}>{exam.active ? 'Active' : 'Inactive'}</Badge>
+                <Badge variant={exam.released ? 'default' : 'outline'}>{exam.released ? 'Released' : 'Not released'}</Badge>
+              </div>
+              <div className="tnum mt-1 text-xs text-muted-foreground">{exam.courseCode} · {exam.durationMin} min · {exam.questions.length} question{exam.questions.length === 1 ? '' : 's'} · {examSubs.length} submission{examSubs.length === 1 ? '' : 's'}</div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={exam.active ? 'default' : 'secondary'}>{exam.active ? 'Active' : 'Inactive'}</Badge>
-              <Badge variant={exam.released ? 'default' : 'outline'}>{exam.released ? 'Released' : 'Not released'}</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => setEditing(exam.id)}>Edit / questions</Button>
-            <Button variant="outline" size="sm" onClick={() => setPreview(exam.id)}><span aria-hidden><HIcon icon={EyeIcon} size={14} /></span> Preview</Button>
-            <Button variant="outline" size="sm" onClick={() => setActive(exam.id, !exam.active)}>{exam.active ? 'Set inactive' : 'Set active'}</Button>
-            <Button
-              variant={exam.released ? 'outline' : blockers.length === 0 ? 'accent' : 'outline'}
-              size="sm"
-              disabled={!exam.released && blockers.length > 0}
-              title={exam.released ? 'Hide results from students' : blockers[0] ?? 'Release results to students'}
-              onClick={() => setReleased(exam.id, !exam.released)}
-            >{exam.released ? 'Hide results' : 'Release results'}</Button>
-            {!exam.released && blockers.length > 0 && (
-              <span className="tnum w-full font-mono text-xs text-muted-foreground" role="note">{blockers[0]} Mark every theory answer above to unlock release.</span>
-            )}
-            <Button variant="outline" size="sm" onClick={() => updateExam(exam.id, { title: exam.title })}>Save</Button>
-            <Button variant="destructive" size="sm" onClick={() => { if (confirm(`Delete exam "${exam.title}"?`)) deleteExam(exam.id); }}><span aria-hidden><HIcon icon={Delete01Icon} size={14} /></span> Delete</Button>
+            <Button variant="outline" size="sm" onClick={() => navigate(`/lecturer/exams/${exam.id}`)}>Open</Button>
           </CardContent>
         </Card>
         );
@@ -245,116 +220,7 @@ export default function LecturerExams() {
         </CardContent>
       </Card>
 
-      {/* Edit exam + questions */}
-      {editingExam && <EditExamModal exam={editingExam} onClose={() => setEditing(null)} />}
-      {previewExam && <PreviewModal exam={previewExam} onClose={() => setPreview(null)} />}
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-function EditExamModal({ exam, onClose }: { exam: Exam; onClose: () => void }) {
-  const { updateExam, updateQuestion, deleteQuestion } = useExams();
-
-  const [extracted, setExtracted] = useState('');
-  const [bulkMsg, setBulkMsg] = useState('');
-
-  async function onBulkFile(file: File | undefined) {
-    if (!file) return;
-    setBulkMsg('Extracting text…');
-    try {
-      const text = await extractTextFromFile(file);
-      setExtracted(text);
-      setBulkMsg(`Extracted ${text.length} characters for review. (No auto-parsing — review, then add questions.)`);
-    } catch (e) {
-      setBulkMsg(`Could not read file: ${(e as Error).message}`);
-    }
-  }
-
-  return (
-    <Modal title={`Edit ${exam.title}`} onClose={onClose}>
-      <div className="space-y-3 text-sm">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="grid gap-1.5">
-            <Label htmlFor={`edit-code-${exam.id}`}>Course code</Label>
-            <Input id={`edit-code-${exam.id}`} value={exam.courseCode} onChange={(e) => updateExam(exam.id, { courseCode: e.target.value.toUpperCase() })} />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`edit-title-${exam.id}`}>Title</Label>
-            <Input id={`edit-title-${exam.id}`} value={exam.title} onChange={(e) => updateExam(exam.id, { title: e.target.value })} />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor={`edit-duration-${exam.id}`}>Duration (min)</Label>
-            <Input id={`edit-duration-${exam.id}`} type="number" min={1} value={exam.durationMin} onChange={(e) => updateExam(exam.id, { durationMin: Number(e.target.value) || 1 })} className="tnum" />
-          </div>
-        </div>
-
-        {/* Bulk upload PDF / Word — extract text for review */}
-        <fieldset className="rounded-[10px] border border-line p-3">
-          <legend className="px-1 font-medium text-ink">Bulk upload (PDF or Word .docx)</legend>
-          <Input type="file" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => onBulkFile(e.target.files?.[0])} aria-label="Upload PDF or Word document to extract text" />
-          <p className="mt-1 text-xs text-muted-foreground">Extracts text for you to review. No auto-parsing. (Binary .doc not supported.)</p>
-          {bulkMsg && <p className="mt-1 text-xs text-ink2">{bulkMsg}</p>}
-          {extracted && <Textarea readOnly value={extracted} rows={5} className="mt-2 w-full" placeholder="Extracted text for review…" aria-label="Extracted text for review" />}
-        </fieldset>
-
-        {/* Questions list */}
-        <div className="space-y-2">
-          {exam.questions.length === 0 && (
-            <EmptyState art="paper" title="No questions yet">
-              Add questions below, or bulk-upload a file to extract text for review.
-            </EmptyState>
-          )}
-          {exam.questions.map((q, i) => (
-            <div key={q.id} className="rounded-[10px] border border-line p-3">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="font-medium text-ink">Q{i + 1} · {q.type === 'mcq' ? 'Multiple choice' : 'Theory'}</span>
-                <Button variant="destructive" size="sm" onClick={() => deleteQuestion(exam.id, q.id)}><span aria-hidden><HIcon icon={Delete01Icon} size={14} /></span> Delete</Button>
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor={`q-text-${q.id}`}>Question</Label>
-                <Textarea id={`q-text-${q.id}`} value={q.text} onChange={(e) => updateQuestion(exam.id, q.id, { text: e.target.value })} rows={2} />
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <Label htmlFor={`q-marks-${q.id}`}>Marks</Label>
-                <Input id={`q-marks-${q.id}`} type="number" min={0} value={q.marks} onChange={(e) => updateQuestion(exam.id, q.id, { marks: Number(e.target.value) || 0 })} className="tnum w-24" />
-              </div>
-              {q.type === 'mcq' && (
-                <div className="mt-2 space-y-1.5">
-                  {(q.options ?? ['', '', '', '']).map((opt, oi) => (
-                    <div key={oi} className="flex items-center gap-2">
-                      <input type="radio" name={`correct-${q.id}`} checked={q.correctIndex === oi} onChange={() => updateQuestion(exam.id, q.id, { correctIndex: oi })} title="correct answer" aria-label={`Option ${oi + 1} is correct`} />
-                      <Input value={opt} onChange={(e) => { const opts = [...(q.options ?? ['', '', '', ''])]; opts[oi] = e.target.value; updateQuestion(exam.id, q.id, { options: opts }); }} placeholder={`Option ${oi + 1}`} className="flex-1" aria-label={`Option ${oi + 1}`} />
-                    </div>
-                  ))}
-                  <p className="text-xs text-muted-foreground">Select the radio = correct answer. Exactly 4 options.</p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-function PreviewModal({ exam, onClose }: { exam: Exam; onClose: () => void }) {
-  return (
-    <Modal title={`Preview: ${exam.title} (${exam.courseCode})`} onClose={onClose}>
-      <div className="space-y-3 text-sm">
-        <p className="tnum text-muted-foreground">{exam.durationMin} min · {exam.questions.length} questions · {exam.active ? 'Active' : 'Inactive'} · {exam.released ? 'Released' : 'Not released'}</p>
-        {exam.questions.map((q, i) => (
-          <div key={q.id} className="rounded-[10px] border border-line p-3">
-            <div className="font-medium text-ink">Q{i + 1}. {q.text} <span className="tnum font-normal text-muted-foreground">({q.marks} mark{q.marks === 1 ? '' : 's'})</span></div>
-            {q.type === 'mcq' ? (
-              <ul className="mt-1 list-disc pl-5 text-ink2">
-                {(q.options ?? []).map((o, oi) => <li key={oi} className={oi === q.correctIndex ? 'font-semibold text-emerald' : ''}>{o}{oi === q.correctIndex ? <span aria-hidden className="ml-1 inline-block align-[-2px]"><HIcon icon={Tick01Icon} size={14} /></span> : ''}</li>)}
-              </ul>
-            ) : <p className="mt-1 italic text-muted-foreground">Theory / essay</p>}
-          </div>
-        ))}
-      </div>
-    </Modal>
   );
 }
 

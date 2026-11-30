@@ -79,7 +79,10 @@ export function ExamStoreProvider({ children }: { children: ReactNode }) {
     setExams((xs) => xs.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   }, []);
 
-  const deleteExam = useCallback((id: string) => setExams((xs) => xs.filter((x) => x.id !== id)), []);
+  const deleteExam = useCallback((id: string) => {
+    setExams((xs) => xs.filter((x) => x.id !== id));
+    setSubmissions((ss) => ss.filter((s) => s.examId !== id));
+  }, []);
   const setActive = useCallback((id: string, active: boolean) => updateExam(id, { active }), [updateExam]);
   const setReleased = useCallback((id: string, released: boolean) => updateExam(id, { released }), [updateExam]);
 
