@@ -208,7 +208,7 @@ export default function LecturerExams() {
                       return (
                         <div className="tnum mt-2 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-line bg-white px-2.5 py-2 font-mono text-xs text-ink2">
                           <span>Final total <strong className="text-ink">{s.objectiveScore + finalsTotal} / {maxTotal}</strong></span>
-                          <span>{markedCount} of {tQs.length} theory marked{markedCount < tQs.length ? ' — review above to finish' : ''}</span>
+                          <span>{markedCount} of {tQs.length} theory marked{markedCount < tQs.length ? ' — review above to finish' : ' — ready to release from the exam page'}</span>
                         </div>
                       );
                     })()}
